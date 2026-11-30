@@ -62,7 +62,7 @@ Vibe Coding's real barrier isn't writing code — it's three **knowledge gaps**:
 
 ```
 1. Run tools/scan-env.ps1 (or `node tools/scan-env.mjs`) → generates env-scan.json
-2. Open index.html visual console → AI Selection tab → import the scan for auto-detected profile, get plan scores, click a score for rankings
+2. Open index.html visual console → AI Selection tab → import the scan for auto-detected profile (primary tool detected from running processes — manual input fallback), get plan scores, click a score for rankings
 2. Copy templates/AGENTS.md into your project root
 3. Copy templates/pm-dashboard.html → open in browser → fill in your tasks
 4. Bookmark asset sites from the Assets tab (index.html)
@@ -80,7 +80,7 @@ No installation required. Everything is static.
 | Tab | What it visualizes |
 |-----|--------------------|
 | **Console** | Three live modules: AI selection heatmap / PM main loop / asset galaxy |
-| **AI Selection** | Import a local env scan to auto-fill your profile (budget/experience/type/priority with visible reasons), get plan scores; click any score for the per-dimension tool ranking |
+| **AI Selection** | Import a local env scan to auto-fill your profile (budget/experience/type/priority with visible reasons); primary tool auto-detected from running processes (manual input fallback); click any score for the per-dimension tool ranking |
 | **PM** | Method map: animated loop, 5 disciplines, 3 gates, Phase 0–7 rail |
 | **Assets** | 97 sites × 10 categories, filterable, License green/amber at a glance |
 

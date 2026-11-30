@@ -75,6 +75,34 @@ for (const [id, paths] of Object.entries(appChecks)) {
   if (paths.some(hasPath)) appFound.push(id);
 }
 
+// ---- 正在运行（进程检测 = 主力使用的硬证据）----
+const procMap = {
+  workbuddy: ["workbuddy"], cursor: ["cursor"], vscode: ["code", "code-insiders"],
+  windsurf: ["windsurf"], "claude-desktop": ["claude"],
+  pycharm: ["pycharm64", "pycharm"], idea: ["idea64", "idea"],
+  "wechat-devtools": ["wechatdevtools"], unity: ["unity", "unityhub"], godot: ["godot"],
+  codex: ["codex", "codex-windows-sandbox-service"], dsh: ["dsh"],
+};
+let procList = "";
+try {
+  procList = isWin
+    ? execSync("tasklist /FO CSV /NH", { encoding: "utf8", timeout: 8000 })
+    : execSync("ps -A -o comm=", { encoding: "utf8", timeout: 8000 });
+} catch {}
+const procNames = new Set(
+  procList.split(/\r?\n/)
+    .map(l => {
+      const m = l.match(/^"?([^",]+?)(?:\.exe)?"?,/i) || l.match(/([^/]+)$/);
+      return m ? m[1].trim().toLowerCase() : "";
+    })
+    .filter(Boolean)
+);
+const running = {};
+for (const [id, names] of Object.entries(procMap)) {
+  const hit = names.some(n => procNames.has(n) || [...procNames].some(p => p.startsWith(n)));
+  if (hit) running[id] = 1;
+}
+
 const result = {
   schema: "vibe-env-scan/1",
   scanned_at: new Date().toISOString().slice(0, 19).replace("T", " "),
@@ -84,6 +112,7 @@ const result = {
   gpu,
   cli: cliFound,
   apps: appFound,
+  running,
 };
 
 writeFileSync(out, JSON.stringify(result, null, 2), "utf8");

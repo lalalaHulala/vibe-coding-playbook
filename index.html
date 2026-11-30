@@ -113,9 +113,16 @@ a{color:inherit;text-decoration:none}
 /* 情况设定 */
 .sit{background:var(--card);border:1px solid var(--line);border-radius:16px;
   padding:16px 20px;margin-bottom:28px;box-shadow:var(--shadow)}
-.sit-row{display:flex;align-items:center;gap:12px;padding:5px 0}
+.sit-row{display:flex;align-items:center;gap:12px;padding:5px 0;flex-wrap:wrap}
 .sit-row .chips{margin-bottom:0;flex:1}
 .sit-label{flex:0 0 52px;font-size:11px;font-weight:800;color:var(--ink-2);letter-spacing:.05em}
+.host-input{flex:0 1 130px;min-width:96px;padding:7px 12px;border-radius:99px;border:1.5px dashed var(--line);\n  background:var(--code-bg);font-size:11px;color:var(--ink);outline:none}
+.host-input:focus{border-color:var(--ai-bar);border-style:solid}
+.host-line{display:flex;align-items:center;gap:10px;margin-bottom:14px;min-height:26px}
+.hl-tag{font-size:11.5px;font-weight:800;color:var(--ai-bar);background:var(--ai-bg);
+  padding:4px 12px;border-radius:99px;animation:rise .35s ease both}
+.hl-tag.muted{color:var(--ink-2);background:var(--code-bg)}
+.hl-txt{font-size:11px;font-weight:600;color:var(--ink-2)}
 .sit-why{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--ok);background:rgba(46,158,99,.1);
   border-radius:99px;padding:2px 9px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .sit-why.manual{color:var(--warn);background:rgba(217,119,6,.12)}
@@ -362,9 +369,11 @@ a{color:inherit;text-decoration:none}
       <div class="sit-row"><span class="sit-label">预算</span><div class="chips" id="sitBudget"></div><span class="sit-why" id="whyBudget" style="display:none"></span></div>
       <div class="sit-row"><span class="sit-label">经验</span><div class="chips" id="sitExp"></div><span class="sit-why" id="whyExp" style="display:none"></span></div>
       <div class="sit-row"><span class="sit-label">优先级</span><div class="chips" id="sitPrio"></div><span class="sit-why" id="whyPrio" style="display:none"></span></div>
+      <div class="sit-row"><span class="sit-label">主力工具</span><div class="chips" id="sitHost"></div><input class="host-input" id="hostInput" placeholder="手动输入…" maxlength="24" onkeydown="if(event.key==='Enter')setHostManual()"><button class="btn sm" onclick="setHostManual()">设定</button><span class="sit-why" id="whyHost" style="display:none"></span></div>
     </div>
 
     <div class="sec-title">你的方案</div>
+    <div class="host-line" id="hostLine"></div>
     <div class="plan-row" id="planRow"></div>
 
     <div class="sec-title" style="margin-top:28px">维度评分</div>
@@ -512,6 +521,12 @@ const SIT = {
   prio: [
     { id:"speed", name:"快速出活" }, { id:"quality", name:"质量稳定" },
     { id:"cheap", name:"省钱" }, { id:"auto", name:"长任务自主" }
+  ],
+  host: [
+    { id:"workbuddy", name:"WorkBuddy" }, { id:"claude", name:"Claude Code" },
+    { id:"cursor", name:"Cursor" }, { id:"copilot", name:"Copilot" },
+    { id:"gemini", name:"Gemini CLI" }, { id:"codex", name:"Codex" },
+    { id:"dsh", name:"DSH" }, { id:"vscode", name:"VS Code" }
   ]
 };
 
@@ -522,7 +537,12 @@ const SIT_MODS = {
   },
   budget: { free:{cost:12,eco:-2}, mod:{cost:4}, flex:{cost:-6,quality:4,long:4} },
   exp: { new:{onboard:10,ide:4,long:-4}, mid:{}, pro:{long:8,quality:6,onboard:-6} },
-  prio: { speed:{onboard:8,ide:6}, quality:{quality:8,long:4}, cheap:{cost:10}, auto:{long:10,quality:2} }
+  prio: { speed:{onboard:8,ide:6}, quality:{quality:8,long:4}, cheap:{cost:10}, auto:{long:10,quality:2} },
+  // 主力工具 = 你正在用的环境，方案向它的主场能力倾斜
+  host: {
+    workbuddy:{long:6,eco:4}, claude:{long:8,quality:4}, cursor:{ide:8,onboard:2},
+    copilot:{onboard:4,ide:4}, gemini:{cost:4,eco:2}, codex:{long:4}, dsh:{long:6,cn:2}, vscode:{ide:6}
+  }
 };
 
 const PRINCIPLES = [
@@ -670,7 +690,7 @@ const SITES = [
 let curPr = 0;
 let curPhase = 0;
 let curCat = "all";
-let sit = { type:"web", budget:"mod", exp:"mid", prio:"quality" };
+let sit = { type:"web", budget:"mod", exp:"mid", prio:"quality", host:"" };
 try{
   const saved = JSON.parse(localStorage.getItem("vibe-console-sit") || "null");
   if(saved && typeof saved === "object") sit = Object.assign(sit, saved);
@@ -691,13 +711,18 @@ const TOOL_LABEL = {
 // 硬件/信号 → 事实展示
 function scanFacts(s){
   const facts = [];
+  // 正在运行 = 主力使用的硬证据，排最前
+  const run = (s.running && typeof s.running === "object") ? s.running : {};
+  Object.keys(run).forEach(t=>{
+    facts.push(["⚡", "正在使用 " + (TOOL_LABEL[t] || t) + (run[t] > 1 ? " ×" + run[t] : ""), true]);
+  });
   if(s.os) facts.push(["💻", s.os]);
   if(s.cpu) facts.push(["🧠", s.cpu]);
   if(s.ram_gb) facts.push(["🧮", s.ram_gb + " GB 内存"]);
   if(s.gpu && !/idd|virtual|basic display|oray/i.test(s.gpu)) facts.push(["🎮", s.gpu]);
   if(s.disk_free_gb) facts.push(["💾", s.disk_free_gb + " GB 可用"]);
   const all = [...(s.cli||[]), ...(s.apps||[])];
-  const seen = new Set();
+  const seen = new Set(Object.keys(run));
   all.forEach(t=>{
     if(seen.has(t)) return;
     seen.add(t);
@@ -738,6 +763,21 @@ function deriveSit(s){
   if(out.budget === "free" && gpuLocal){ out.prio = "cheap"; why.prio = "有 GPU、走免费工具 → 省钱"; }
   else if(chain >= 8 || has("kubectl") || has("docker")){ out.prio = "auto"; why.prio = "工具链重、偏自动化 → 长任务自主"; }
   else { out.prio = "quality"; why.prio = "默认 → 质量稳定"; }
+
+  // 主力工具：正在运行的进程 = 正在使用的硬证据；检不出 → 留空等手动输入
+  const run = (s.running && typeof s.running === "object") ? Object.keys(s.running) : [];
+  const hostPriority = ["workbuddy","claude","cursor","dsh","codex","gemini","copilot","vscode","windsurf"];
+  const hit = hostPriority.find(h => run.includes(h));
+  if(hit){
+    out.host = hit;
+    const n = s.running[hit] > 1 ? ` ×${s.running[hit]} 进程` : "";
+    why.host = `进程正在运行${n} → 主力工具`;
+  }else if(run.length){
+    out.host = run[0];
+    why.host = `进程正在运行 → 主力工具（${run[0]}）`;
+  }else{
+    why.host = "未检出运行进程 → 请手动输入主力工具";
+  }
 
   return { out, why };
 }
@@ -797,6 +837,7 @@ function runDemoScan(){
     gpu:"OrayIddDriver Device", disk_free_gb:150.2,
     cli:["claude","dsh","git","node","python","pip","rustc","dotnet","docker","kubectl"],
     apps:["vscode","claude-desktop","pycharm","workbuddy","wechat-devtools"],
+    running:{"workbuddy":14,"codex":1},
     signals:["claude-config","codex-config","dsh-config","cursor-config","workbuddy-config"]
   }, "本机示例");
 }
@@ -850,9 +891,22 @@ function setSit(k, v){
   try{ localStorage.setItem("vibe-console-sit", JSON.stringify(sit)); }catch(e){}
   renderAI();
 }
+// 主力工具手动输入兜底：检不到就自己写
+function setHostManual(){
+  const el = document.getElementById("hostInput");
+  const v = (el.value || "").trim();
+  if(!v){ toast("请输入你正在使用的工具，如 WorkBuddy"); return; }
+  const known = SIT.host.find(h => h.id === v.toLowerCase() || h.name.toLowerCase() === v.toLowerCase());
+  sit.host = known ? known.id : v;
+  sitWhy.host = "手动输入";
+  try{ localStorage.setItem("vibe-console-sit", JSON.stringify(sit)); }catch(e){}
+  el.value = "";
+  toast("主力工具已设定：" + (known ? known.name : v));
+  renderAI();
+}
 function computeWeights(){
   const w = { onboard:15, long:15, quality:15, cost:10, eco:10, ide:15, cn:10 };
-  ["type","budget","exp","prio"].forEach(k=>{
+  ["type","budget","exp","prio","host"].forEach(k=>{
     const mods = (SIT_MODS[k] || {})[sit[k]] || {};
     Object.keys(mods).forEach(d=>{ w[d] = (w[d]||0) + mods[d]; });
   });
@@ -875,10 +929,15 @@ function computePlan(){
 }
 function renderAI(){
   // 情况设定
-  [["type","sitType","whyType"],["budget","sitBudget","whyBudget"],["exp","sitExp","whyExp"],["prio","sitPrio","whyPrio"]].forEach(([k,id,wid])=>{
-    document.getElementById(id).innerHTML = SIT[k].map(o=>
+  [["type","sitType","whyType"],["budget","sitBudget","whyBudget"],["exp","sitExp","whyExp"],["prio","sitPrio","whyPrio"],["host","sitHost","whyHost"]].forEach(([k,id,wid])=>{
+    let chips = SIT[k].map(o=>
       `<button class="chip-btn sm ${sit[k]===o.id?"on":""}" onclick="setSit('${k}','${o.id}')">${o.name}</button>`
     ).join("");
+    // 主力工具：自定义值（不在预设里）也要亮出来
+    if(k === "host" && sit.host && !SIT.host.some(o=>o.id===sit.host)){
+      chips = `<button class="chip-btn sm on" onclick="setSit('host','${esc(sit.host)}')">${esc(sit.host)}</button>` + chips;
+    }
+    document.getElementById(id).innerHTML = chips;
     const w = document.getElementById(wid);
     if(sitWhy[k]){
       w.style.display = "";
@@ -894,6 +953,14 @@ function renderAI(){
 }
 function renderPlan(){
   const p = computePlan();
+  // 主力工具环境行：方案是在你的环境里跑的
+  const hostName = sit.host ? ((SIT.host.find(o=>o.id===sit.host)||{}).name || sit.host) : "";
+  const hostLine = document.getElementById("hostLine");
+  if(hostLine){
+    hostLine.innerHTML = hostName
+      ? `<span class="hl-tag">⚡ ${esc(hostName)}</span><span class="hl-txt">${/手动/.test(sitWhy.host||"")?"手动设定":"检测到正在使用"} · 方案已按此环境倾斜</span>`
+      : `<span class="hl-tag muted">未设定主力工具</span><span class="hl-txt">上方输入你正在用的工具，方案会跟着变</span>`;
+  }
   const card = (t, role, isMain)=>{
     const rankTxt = role === "主力" ? "综合排行 ↗" : "综合排行 ↗";
     return `

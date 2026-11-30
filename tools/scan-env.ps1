@@ -104,6 +104,33 @@ try {
     }
 } catch {}
 
+# ---- 正在运行（进程检测 = 主力使用的硬证据）----
+$procMap = [ordered]@{
+    "workbuddy"      = @("WorkBuddy")
+    "cursor"         = @("Cursor")
+    "vscode"         = @("Code")
+    "windsurf"       = @("Windsurf")
+    "claude-desktop" = @("claude")
+    "pycharm"        = @("pycharm64", "pycharm")
+    "idea"           = @("idea64", "idea")
+    "wechat-devtools"= @("wechatdevtools")
+    "unity"          = @("Unity", "UnityHub")
+    "godot"          = @("Godot")
+    "codex"          = @("codex", "codex-windows-sandbox-service")
+    "dsh"            = @("dsh")
+}
+$running = [ordered]@{}
+foreach ($k in $procMap.Keys) {
+    $count = 0
+    foreach ($p in $procMap[$k]) {
+        try {
+            $procs = @(Get-Process -Name $p -ErrorAction SilentlyContinue)
+            if ($procs.Count -gt 0) { $count += $procs.Count }
+        } catch {}
+    }
+    if ($count -gt 0) { $running[$k] = $count }
+}
+
 # ---- 终端 / 其他信号 ----
 $signals = @()
 if (Test-Path "$env:USERPROFILE\.claude") { $signals += "claude-config" }
@@ -126,6 +153,7 @@ $result = [ordered]@{
     disk_free_gb = $diskFreeGB
     cli        = @($cliFound)
     apps       = @($appFound)
+    running    = $running
     signals    = @($signals)
 }
 
