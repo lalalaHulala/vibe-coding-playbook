@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe PM Board · 项目管理看板</title>
+<style>
+:root{
+  --bg:#f4f5fa; --panel:#ffffff; --panel2:#f0f2f8; --text:#1b1e28; --muted:#6b7280;
+  --line:#e3e6ef; --accent:#6366f1; --accent2:#8b5cf6; --green:#10b981; --amber:#f59e0b;
+  --red:#ef4444; --blue:#3b82f6; --shadow:0 1px 3px rgba(20,24,40,.08),0 8px 24px rgba(20,24,40,.06);
+  --radius:14px;
+}
+[data-theme="dark"]{
+  --bg:#12141c; --panel:#1b1e2a; --panel2:#232735; --text:#e9ebf3; --muted:#9aa1b5;
+  --line:#2c3040; --accent:#818cf8; --accent2:#a78bfa; --green:#34d399; --amber:#fbbf24;
+  --red:#f87171; --blue:#60a5fa; --shadow:0 1px 3px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;color:var(--text)}
+
+/* Header */
+.header{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.header-inner{max-width:1400px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+.logo small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.tabs{display:flex;gap:6px;background:var(--panel2);padding:5px;border-radius:12px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:9px;font-size:13px;font-weight:600;color:var(--muted);transition:.15s;white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--panel);color:var(--accent);box-shadow:var(--shadow)}
+.header-actions{margin-left:auto;display:flex;gap:8px}
+.btn{padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;background:var(--panel2);color:var(--text);transition:.15s;border:1px solid var(--line)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.danger:hover{border-color:var(--red)}
+.btn.sm{padding:5px 10px;font-size:12px;border-radius:8px}
+
+/* Layout */
+.main{max-width:1400px;margin:0 auto;padding:24px}
+.view{display:none}
+.view.active{display:block}
+.view-title{display:flex;align-items:baseline;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.view-title h2{font-size:20px;font-weight:800}
+.view-title p{font-size:13px;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* Kanban */
+.board{display:grid;grid-template-columns:repeat(5,minmax(220px,1fr));gap:14px;align-items:start;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--panel2);border-radius:var(--radius);padding:12px;min-height:320px;border:1px solid transparent;transition:.15s}
+.col.drag-over{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
+.col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 4px}
+.col-title{font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%}
+.count{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:1px 9px;font-size:11px;font-weight:700;color:var(--muted)}
+.cards{display:flex;flex-direction:column;gap:10px;min-height:60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:grab;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}
+.card.dragging{opacity:.45;transform:rotate(2deg)}
+.card-title{font-size:13px;font-weight:650;margin-bottom:8px;word-break:break-word}
+.card-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.tag.p0{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);border-color:transparent}
+.tag.p1{background:color-mix(in srgb,var(--amber) 16%,transparent);color:var(--amber);border-color:transparent}
+.tag.p2{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);border-color:transparent}
+.card-actions{margin-left:auto;display:flex;gap:2px;opacity:0;transition:.15s}
+.card:hover .card-actions{opacity:1}
+.icon-btn{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--muted)}
+.icon-btn:hover{background:var(--panel2);color:var(--text)}
+.icon-btn.del:hover{background:color-mix(in srgb,var(--red) 12%,transparent);color:var(--red)}
+.add-card{width:100%;padding:9px;border-radius:10px;border:1px dashed var(--line);color:var(--muted);font-size:12px;font-weight:600;margin-top:10px;transition:.15s}
+.add-card:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,18,30,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--panel);border-radius:18px;width:100%;max-width:520px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.modal h3{font-size:17px;margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13px;outline:none;transition:.15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.field textarea{min-height:74px;resize:vertical}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+
+/* Gantt */
+.gantt-wrap{padding:20px;overflow-x:auto}
+.gantt-svg{min-width:900px;width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;padding:0 20px 18px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block}
+
+/* Milestones */
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding:20px}
+.ms-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.ms-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.ms-name{font-weight:750;font-size:15px}
+.ms-date{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.badge.done{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+.badge.doing{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--amber)}
+.badge.todo{background:var(--panel);color:var(--muted);border:1px solid var(--line)}
+.bar{height:8px;border-radius:20px;background:var(--panel);overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.ms-pct{font-size:11px;color:var(--muted);display:flex;justify-content:space-between}
+
+/* Risk */
+.risk-wrap{padding:20px;display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+@media(max-width:900px){.risk-wrap{grid-template-columns:1fr}}
+.matrix{position:relative;background:var(--panel2);border-radius:14px;padding:20px 20px 44px 48px;min-height:420px}
+.matrix-grid{position:relative;height:360px;border-left:2px solid var(--line);border-bottom:2px solid var(--line);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cell{border:1px dashed color-mix(in srgb,var(--text) 10%,transparent);padding:10px;position:relative}
+.cell .cell-label{position:absolute;top:6px;left:8px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.cell.hi{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.cell.hi .cell-label{color:var(--red)}
+.cell.mid{background:color-mix(in srgb,var(--amber) 10%,transparent)}
+.cell.mid .cell-label{color:var(--amber)}
+.cell.lo{background:color-mix(in srgb,var(--green) 8%,transparent)}
+.cell.lo .cell-label{color:var(--green)}
+.axis-x,.axis-y{position:absolute;font-size:11px;font-weight:700;color:var(--muted)}
+.axis-x{bottom:14px;left:50%;transform:translateX(-50%)}
+.axis-y{left:12px;top:50%;transform:rotate(-90deg) translateX(50%);transform-origin:left center}
+.axis-x2{position:absolute;bottom:16px;font-size:10px;color:var(--muted)}
+.axis-y2{position:absolute;left:12px;font-size:10px;color:var(--muted)}
+.risk-chip{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 9px;font-size:11px;font-weight:650;margin:3px;cursor:default;box-shadow:0 1px 2px rgba(0,0,0,.05);display:flex;align-items:center;gap:6px}
+.risk-chip .x{cursor:pointer;color:var(--muted);font-size:13px;line-height:1}
+.risk-chip .x:hover{color:var(--red)}
+.risk-list{padding:4px}
+.risk-list h3{font-size:14px;margin-bottom:12px;padding:0 8px}
+.risk-item{padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:var(--panel2)}
+.risk-item b{font-size:13px}
+.risk-item p{font-size:12px;color:var(--muted);margin-top:4px}
+
+/* Stats */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:20px}
+.stat-card{padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.stat-card h3{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:14px}
+.donut-row{display:flex;align-items:center;gap:18px}
+.donut{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.donut-inner{width:76px;height:76px;border-radius:50%;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-inner b{font-size:19px}
+.donut-inner span{font-size:9px;color:var(--muted)}
+.mini-bars{flex:1;display:flex;flex-direction:column;gap:8px}
+.mini-row{display:flex;align-items:center;gap:8px;font-size:11px}
+.mini-row .lbl{width:52px;color:var(--muted);font-weight:650}
+.mini-row .tr{flex:1;height:8px;border-radius:20px;background:var(--panel);overflow:hidden}
+.mini-row .tr i{display:block;height:100%;border-radius:20px}
+.mini-row .num{width:24px;text-align:right;font-weight:800}
+.spark{width:100%;height:120px;display:block}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:12px;font-size:13px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Empty */
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:12px}
+
+@media(max-width:1000px){.board{grid-template-columns:repeat(5,minmax(200px,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">◈</div>
+      <div>Vibe PM Board<small>项目管理可视化看板 · 单文件零依赖</small></div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="kanban">📌 看板</button>
+      <button class="tab" data-view="gantt">📊 甘特图</button>
+      <button class="tab" data-view="milestones">🚩 里程碑</button>
+      <button class="tab" data-view="risk">⚠️ 风险</button>
+      <button class="tab" data-view="stats">📈 统计</button>
+    </nav>
+    <div class="header-actions">
+      <button class="btn" id="themeBtn" title="切换主题">🌓</button>
+      <button class="btn danger sm" id="resetBtn">重置示例</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- KANBAN -->
+  <section class="view active" id="view-kanban">
+    <div class="view-title">
+      <h2>看板</h2>
+      <p>拖拽卡片流转状态 · 进行中建议 ≤3 张 · 双击卡片可编辑</p>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- GANTT -->
+  <section class="view" id="view-gantt">
+    <div class="view-title">
+      <h2>甘特图</h2>
+      <p>任务时间线 · 红色竖线为今日 · 任务日期在卡片编辑里设置</p>
+    </div>
+    <div class="panel">
+      <div class="gantt-wrap"><svg class="gantt-svg" id="ganttSvg"></svg></div>
+      <div class="legend">
+        <span><i style="background:#6366f1"></i>设计/文档</span>
+        <span><i style="background:#3b82f6"></i>开发</span>
+        <span><i style="background:#10b981"></i>测试/上线</span>
+        <span><i style="background:#ef4444;width:3px;height:14px;border-radius:1px"></i>今日</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MILESTONES -->
+  <section class="view" id="view-milestones">
+    <div class="view-title">
+      <h2>里程碑</h2>
+      <p>阶段 DoD 门禁 · 上一个没绿灯，不开下一阶段的工</p>
+    </div>
+    <div class="panel"><div class="ms-grid" id="msGrid"></div></div>
+  </section>
+
+  <!-- RISK -->
+  <section class="view" id="view-risk">
+    <div class="view-title">
+      <h2>风险矩阵</h2>
+      <p>横轴影响 × 纵轴概率 · 高危区立即处理</p>
+      <button class="btn primary sm" style="margin-left:auto" id="addRiskBtn">+ 登记风险</button>
+    </div>
+    <div class="risk-wrap">
+      <div class="panel matrix">
+        <div class="matrix-grid" id="matrixGrid">
+          <div class="cell hi"><div class="cell-label">高概率高影响 · 立即处理</div><div class="chips" data-cell="hh"></div></div>
+          <div class="cell mid"><div class="cell-label">低概率高影响 · 备预案</div><div class="chips" data-cell="hl"></div></div>
+          <div class="cell mid"><div class="cell-label">高概率低影响 · 缓解</div><div class="chips" data-cell="lh"></div></div>
+          <div class="cell lo"><div class="cell-label">低概率低影响 · 观察</div><div class="chips" data-cell="ll"></div></div>
+        </div>
+        <div class="axis-y2" style="top:24px">高</div>
+        <div class="axis-y2" style="bottom:56px">低</div>
+        <div class="axis-y">概率</div>
+        <div class="axis-x2" style="left:56px">低</div>
+        <div class="axis-x2" style="right:24px">高</div>
+        <div class="axis-x">影响 →</div>
+      </div>
+      <div class="panel risk-list">
+        <h3>风险清单</h3>
+        <div id="riskList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="view" id="view-stats">
+    <div class="view-title">
+      <h2>统计</h2>
+      <p>周复盘看三个数：完成率 · 燃尽 · 分布</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>总体进度</h3>
+        <div class="donut-row">
+          <div class="donut" id="donut"><div class="donut-inner"><b id="donutPct">0%</b><span>已完成</span></div></div>
+          <div class="mini-bars" id="statusBars"></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <h3>任务燃尽（按剩余天）</h3>
+        <svg class="spark" id="sparkSvg" viewBox="0 0 400 120" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="stat-card">
+        <h3>优先级分布</h3>
+        <div class="mini-bars" id="prioBars"></div>
+      </div>
+      <div class="stat-card">
+        <h3>健康摘要</h3>
+        <div id="healthSummary" style="font-size:13px;line-height:2"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Task Modal -->
+<div class="modal-backdrop" id="taskModal">
+  <div class="modal">
+    <h3 id="taskModalTitle">新建任务</h3>
+    <div class="field"><label>标题 *</label><input id="fTitle" placeholder="如：实现用户注册接口"></div>
+    <div class="field"><label>描述 / 验收标准</label><textarea id="fDesc" placeholder="目标 + 不动什么 + 怎么算做完"></textarea></div>
+    <div class="field"><label>标签（如 后端 / 设计 / P0）</label><input id="fTag" placeholder="后端"></div>
+    <div class="field"><label>优先级</label>
+      <select id="fPrio"><option value="p1">P1 中</option><option value="p0">P0 高</option><option value="p2">P2 低</option></select>
+    </div>
+    <div class="field"><label>开始日期</label><input type="date" id="fStart"></div>
+    <div class="field"><label>结束日期</label><input type="date" id="fEnd"></div>
+    <div class="modal-actions">
+      <button class="btn" id="taskCancel">取消</button>
+      <button class="btn primary" id="taskSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Risk Modal -->
+<div class="modal-backdrop" id="riskModal">
+  <div class="modal">
+    <h3>登记风险</h3>
+    <div class="field"><label>风险名称 *</label><input id="rName" placeholder="如：AI 上下文爆炸导致胡说"></div>
+    <div class="field"><label>概率</label>
+      <select id="rProb"><option value="high">高</option><option value="low">低</option></select>
+    </div>
+    <div class="field"><label>影响</label>
+      <select id="rImpact"><option value="high">高</option><option value="low">低</option></select>
+    </div>
+    <div class="field"><label>缓解措施</label><textarea id="rMit" placeholder="怎么做能降低这个风险"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn" id="riskCancel">取消</button>
+      <button class="btn primary" id="riskSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- State ---------- */
+const COLS = [
+  {id:'backlog', name:'Backlog', color:'#9aa1b5'},
+  {id:'todo',    name:'本周待办', color:'#3b82f6'},
+  {id:'doing',   name:'进行中',  color:'#f59e0b'},
+  {id:'review',  name:'待验证',  color:'#8b5cf6'},
+  {id:'done',    name:'完成',    color:'#10b981'}
+];
+
+const SAMPLE = {
+  tasks: [
+    {id:'t1', title:'编写 PRD 与范围冻结清单', desc:'v1 做/不做什么写死', tag:'文档', prio:'p0', start:day(-3), end:day(-2), col:'done'},
+    {id:'t2', title:'搭建项目骨架与 AGENTS.md', desc:'技术栈定型，行为规范就位', tag:'基建', prio:'p0', start:day(-2), end:day(0), col:'done'},
+    {id:'t3', title:'设计数据模型与迁移', desc:'先迁移和约束，再写服务', tag:'后端', prio:'p0', start:day(0), end:day(2), col:'doing'},
+    {id:'t4', title:'实现注册接口', desc:'邮箱验证 + bcrypt；不动登录接口', tag:'后端', prio:'p0', start:day(1), end:day(3), col:'doing'},
+    {id:'t5', title:'首页 UI 与设计 Token', desc:'Tailwind 主题 + 组件走查', tag:'前端', prio:'p1', start:day(2), end:day(5), col:'todo'},
+    {id:'t6', title:'接入 Lucide 图标体系', desc:'统一图标风格', tag:'前端', prio:'p2', start:day(4), end:day(5), col:'todo'},
+    {id:'t7', title:'红队测试：注册边界用例', desc:'空值/超长/重复邮箱/弱密码', tag:'测试', prio:'p1', start:day(5), end:day(6), col:'backlog'},
+    {id:'t8', title:'部署上线与域名配置', desc:'CI 通过后发布', tag:'运维', prio:'p1', start:day(7), end:day(8), col:'backlog'}
+  ],
+  risks: [
+    {id:'r1', name:'AI 上下文爆炸导致胡说', prob:'high', impact:'high', mit:'会话切割 + /compact + 决策日志'},
+    {id:'r2', name:'需求范围蔓延', prob:'high', impact:'high', mit:'范围冻结清单，超出进 backlog'},
+    {id:'r3', name:'第三方 API 突然变更', prob:'low', impact:'high', mit:'抽象层隔离，准备 Mock 降级'},
+    {id:'r4', name:'素材 License 翻车', prob:'low', impact:'low', mit:'商用前逐条核对协议'}
+  ],
+  milestones: [
+    {id:'m1', name:'Phase 0 · 文档就绪', date:day(-2), status:'done', pct:100},
+    {id:'m2', name:'Phase 1 · 骨架可跑', date:day(0), status:'done', pct:100},
+    {id:'m3', name:'Phase 2 · 主链路通', date:day(3), status:'doing', pct:45},
+    {id:'m4', name:'Phase 3 · 核心功能', date:day(8), status:'todo', pct:0},
+    {id:'m5', name:'Phase 4 · 界面完成', date:day(12), status:'todo', pct:0},
+    {id:'m6', name:'Phase 5 · 测试加固', date:day(15), status:'todo', pct:0},
+    {id:'m7', name:'Phase 6 · 上线', date:day(18), status:'todo', pct:0}
+  ]
+};
+
+function day(offset){
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  return d.toISOString().slice(0,10);
+}
+function uid(){ return 'x'+Math.random().toString(36).slice(2,9); }
+function $(s,el){ return (el||document).querySelector(s); }
+function $$(s,el){ return Array.from((el||document).querySelectorAll(s)); }
+
+let state = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem('vibe-pm-board-v1');
+    if(raw){ return JSON.parse(raw); }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SAMPLE));
+}
+function save(){
+  try{ localStorage.setItem('vibe-pm-board-v1', JSON.stringify(state)); }catch(e){}
+}
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+/* ---------- Theme ---------- */
+function applyTheme(mode){
+  document.documentElement.setAttribute('data-theme', mode);
+  localStorage.setItem('vibe-pm-theme', mode);
+}
+applyTheme(localStorage.getItem('vibe-pm-theme') || 'light');
+$('#themeBtn').addEventListener('click', ()=>{
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur==='dark'?'light':'dark');
+});
+
+$('#resetBtn').addEventListener('click', ()=>{
+  if(confirm('重置为示例数据？当前数据将丢失。')){
+    state = JSON.parse(JSON.stringify(SAMPLE)); save(); renderAll(); toast('已重置为示例数据');
+  }
+});
+
+/* ---------- Tabs ---------- */
+$('#tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('.tab'); if(!btn) return;
+  $$('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  $$('.view').forEach(v=>v.classList.remove('active'));
+  $('#view-'+btn.dataset.view).classList.add('active');
+  if(btn.dataset.view==='gantt') renderGantt();
+  if(btn.dataset.view==='stats') renderStats();
+});
+
+/* ---------- Kanban ---------- */
+let dragId = null;
+let editingId = null;
+
+function renderBoard(){
+  const board = $('#board'); board.innerHTML = '';
+  COLS.forEach(col=>{
+    const items = state.tasks.filter(t=>t.col===col.id);
+    const div = document.createElement('div');
+    div.className = 'col'; div.dataset.col = col.id;
+    div.innerHTML = `
+      <div class="col-head">
+        <div class="col-title"><span class="dot" style="background:${col.color}"></span>${col.name}</div>
+        <div class="count">${items.length}</div>
+      </div>
+      <div class="cards" data-col="${col.id}"></div>
+      <button class="add-card" data-col="${col.id}">+ 添加任务</button>
+    `;
+    const cards = $('.cards', div);
+    items.forEach(t=> cards.appendChild(cardEl(t)));
+
+    div.addEventListener('dragover', e=>{ e.preventDefault(); div.classList.add('drag-over'); });
+    div.addEventListener('dragleave', ()=> div.classList.remove('drag-over'));
+    div.addEventListener('drop', e=>{
+      e.preventDefault(); div.classList.remove('drag-over');
+      if(!dragId) return;
+      const task = state.tasks.find(t=>t.id===dragId);
+      if(task){ task.col = col.id; save(); renderBoard(); if(col.id==='done') toast('任务完成 ✓'); }
+      dragId = null;
+    });
+    board.appendChild(div);
+  });
+
+  $$('.add-card').forEach(b=> b.addEventListener('click', ()=> openTaskModal(null, b.dataset.col)));
+}
+
+function cardEl(t){
+  const el = document.createElement('div');
+  el.className = 'card'; el.draggable = true; el.dataset.id = t.id;
+  el.innerHTML = `
+    <div class="card-title">${esc(t.title)}</div>
+    <div class="card-meta">
+      <span class="tag ${t.prio||'p1'}">${(t.prio||'p1').toUpperCase()}</span>
+      ${t.tag?`<span class="tag">${esc(t.tag)}</span>`:''}
+      ${t.start&&t.end?`<span class="tag">${t.start.slice(5)}→${t.end.slice(5)}</span>`:''}
+      <div class="card-actions">
+        <button class="icon-btn edit" title="编辑">✎</button>
+        <button class="icon-btn del" title="删除">✕</button>
+      </div>
+    </div>
+  `;
+  el.addEventListener('dragstart', e=>{ dragId = t.id; el.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; });
+  el.addEventListener('dragend', ()=>{ el.classList.remove('dragging'); dragId=null; });
+  el.addEventListener('dblclick', ()=> openTaskModal(t.id));
+  $('.edit',el).addEventListener('click', e=>{ e.stopPropagation(); openTaskModal(t.id); });
+  $('.del',el).addEventListener('click', e=>{
+    e.stopPropagation();
+    if(confirm('删除任务「'+t.title+'」？')){ state.tasks = state.tasks.filter(x=>x.id!==t.id); save(); renderBoard(); renderGantt(); toast('已删除'); }
+  });
+  return el;
+}
+
+function esc(s){ return String(s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------- Task Modal ---------- */
+function openTaskModal(id, col){
+  editingId = id || null;
+  const t = id ? state.tasks.find(x=>x.id===id) : null;
+  $('#taskModalTitle').textContent = t ? '编辑任务' : '新建任务';
+  $('#fTitle').value = t? t.title : '';
+  $('#fDesc').value  = t? (t.desc||'') : '';
+  $('#fTag').value   = t? (t.tag||'') : '';
+  $('#fPrio').value  = t? (t.prio||'p1') : 'p1';
+  $('#fStart').value = t? (t.start||'') : day(0);
+  $('#fEnd').value   = t? (t.end||'') : day(2);
+  $('#taskModal').classList.add('open');
+  $('#taskModal').dataset.col = t ? t.col : (col||'todo');
+  setTimeout(()=>$('#fTitle').focus(), 50);
+}
+$('#taskCancel').addEventListener('click', ()=> $('#taskModal').classList.remove('open'));
+$('#taskModal').addEventListener('click', e=>{ if(e.target.id==='taskModal') $('#taskModal').classList.remove('open'); });
+$('#taskSave').addEventListener('click', ()=>{
+  const title = $('#fTitle').value.trim();
+  if(!title){ toast('标题必填'); return; }
+  const payload = {
+    title, desc:$('#fDesc').value.trim(), tag:$('#fTag').value.trim(),
+    prio:$('#fPrio').value, start:$('#fStart').value, end:$('#fEnd').value
+  };
+  if(editingId){
+    const t = state.tasks.find(x=>x.id===editingId);
+    if(t) Object.assign(t, payload);
+    toast('已保存');
+  }else{
+    state.tasks.push({id:uid(), col:$('#taskModal').dataset.col||'todo', ...payload});
+    toast('任务已创建');
+  }
+  save(); renderBoard(); renderGantt(); $('#taskModal').classList.remove('open');
+});
+
+/* ---------- Gantt ---------- */
+function renderGantt(){
+  const svg = $('#ganttSvg');
+  const tasks = state.tasks.filter(t=>t.start&&t.end);
+  if(!tasks.length){ svg.innerHTML = '<text x="20" y="40" fill="#888" font-size="13">给任务设置开始/结束日期后，这里会显示甘特图</text>'; return; }
+
+  const padL = 180, padR = 30, padT = 30, rowH = 34, w = 1100;
+  const dates = tasks.flatMap(t=>[new Date(t.start), new Date(t.end)]);
+  const minD = new Date(Math.min(...dates)); minD.setDate(minD.getDate()-1);
+  const maxD = new Date(Math.max(...dates)); maxD.setDate(maxD.getDate()+1);
+  const span = Math.max(1, (maxD-minD)/86400000);
+  const h = padT + tasks.length*rowH + 40;
+  const chartW = w - padL - padR;
+  const x = d => padL + ((new Date(d)-minD)/86400000)/span*chartW;
+
+  const colorFor = t => {
+    const s = (t.tag||'')+(t.title||'');
+    if(/测试|上线|部署|运维/.test(s)) return '#10b981';
+    if(/设计|文档|PRD|需求|UI|素材/.test(s)) return '#6366f1';
+    return '#3b82f6';
+  };
+
+  let out = '';
+  // grid lines by day
+  const totalDays = Math.ceil(span);
+  for(let i=0;i<=totalDays;i+=Math.max(1,Math.ceil(totalDays/10))){
+    const d = new Date(minD); d.setDate(d.getDate()+i);
+    const gx = padL + i/totalDays*chartW;
+    out += `<line x1="${gx}" y1="${padT-10}" x2="${gx}" y2="${padT+tasks.length*rowH+8}" stroke="var(--line)" stroke-width="1"/>`;
+    out += `<text x="${gx}" y="${padT-16}" fill="var(--muted)" font-size="10" text-anchor="middle">${d.getMonth()+1}/${d.getDate()}</text>`;
+  }
+
+  tasks.forEach((t,i)=>{
+    const y = padT + i*rowH + 6;
+    const x1 = x(t.start), x2 = Math.max(x(t.end), x(t.start)+8);
+    const color = colorFor(t);
+    out += `<text x="${padL-12}" y="${y+14}" fill="var(--text)" font-size="11.5" text-anchor="end">${esc(trunc(t.title,16))}</text>`;
+    out += `<rect x="${x1}" y="${y}" width="${x2-x1}" height="18" rx="6" fill="${color}" opacity="0.88">
+              <title>${esc(t.title)} (${t.start} → ${t.end})</title></rect>`;
+    out += `<text x="${x1+6}" y="${y+13}" fill="#fff" font-size="10" font-weight="700">${esc(trunc(t.tag||t.title,10))}</text>`;
+    // dependency connector (prev -> next by date overlap chain, simple vertical guide)
+  });
+
+  // today line
+  const tx = x(day(0));
+  if(tx>padL && tx<w-padR){
+    out += `<line x1="${tx}" y1="${padT-10}" x2="${tx}" y2="${padT+tasks.length*rowH+8}" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>`;
+    out += `<text x="${tx}" y="${padT+tasks.length*rowH+26}" fill="#ef4444" font-size="10" font-weight="800" text-anchor="middle">今日</text>`;
+  }
+
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  svg.innerHTML = out;
+}
+function trunc(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n)+'…' : s; }
+
+/* ---------- Milestones ---------- */
+function renderMilestones(){
+  const g = $('#msGrid'); g.innerHTML = '';
+  state.milestones.forEach(m=>{
+    const badge = m.status==='done'?'<span class="badge done">已完成</span>':m.status==='doing'?'<span class="badge doing">进行中</span>':'<span class="badge todo">未开始</span>';
+    const el = document.createElement('div');
+    el.className = 'ms-card';
+    el.innerHTML = `
+      <div class="ms-top">
+        <div><div class="ms-name">${esc(m.name)}</div><div class="ms-date">目标日期 · ${m.date}</div></div>
+        ${badge}
+      </div>
+      <div class="bar"><i style="width:${m.pct}%"></i></div>
+      <div class="ms-pct"><span>进度</span><span>${m.pct}%</span></div>
+    `;
+    g.appendChild(el);
+  });
+}
+
+/* ---------- Risk ---------- */
+function riskCell(r){ return (r.prob==='high'?'h':'l') + (r.impact==='high'?'h':'l'); }
+
+function renderRisk(){
+  $$('.chips').forEach(c=>c.innerHTML='');
+  state.risks.forEach(r=>{
+    const cell = $(`.chips[data-cell="${riskCell(r)}"]`);
+    if(!cell) return;
+    const chip = document.createElement('div');
+    chip.className = 'risk-chip';
+    chip.innerHTML = `<span>${esc(r.name)}</span><span class="x" data-id="${r.id}" title="移除">✕</span>`;
+    $('.x',chip).addEventListener('click', ()=>{
+      state.risks = state.risks.filter(x=>x.id!==r.id); save(); renderRisk(); toast('风险已移除');
+    });
+    cell.appendChild(chip);
+  });
+
+  const list = $('#riskList'); list.innerHTML = '';
+  if(!state.risks.length){ list.innerHTML = '<div class="empty">暂无风险登记</div>'; return; }
+  state.risks.forEach(r=>{
+    const zone = r.prob==='high'&&r.impact==='high' ? '立即处理' : r.prob==='high'||r.impact==='high' ? '制定缓解' : '持续观察';
+    const el = document.createElement('div');
+    el.className = 'risk-item';
+    el.innerHTML = `<b>${esc(r.name)}</b> <span class="tag ${r.prob==='high'&&r.impact==='high'?'p0':'p1'}">${zone}</span>
+      <p>概率 ${r.prob==='high'?'高':'低'} · 影响 ${r.impact==='high'?'高':'低'}${r.mit?' · 缓解：'+esc(r.mit):''}</p>`;
+    list.appendChild(el);
+  });
+}
+
+$('#addRiskBtn').addEventListener('click', ()=>{
+  $('#rName').value=''; $('#rMit').value=''; $('#rProb').value='high'; $('#rImpact').value='high';
+  $('#riskModal').classList.add('open');
+});
+$('#riskCancel').addEventListener('click', ()=> $('#riskModal').classList.remove('open'));
+$('#riskModal').addEventListener('click', e=>{ if(e.target.id==='riskModal') $('#riskModal').classList.remove('open'); });
+$('#riskSave').addEventListener('click', ()=>{
+  const name = $('#rName').value.trim();
+  if(!name){ toast('风险名称必填'); return; }
+  state.risks.push({id:uid(), name, prob:$('#rProb').value, impact:$('#rImpact').value, mit:$('#rMit').value.trim()});
+  save(); renderRisk(); $('#riskModal').classList.remove('open'); toast('风险已登记');
+});
+
+/* ---------- Stats ---------- */
+function renderStats(){
+  const total = state.tasks.length;
+  const done  = state.tasks.filter(t=>t.col==='done').length;
+  const pct   = total? Math.round(done/total*100):0;
+
+  $('#donutPct').textContent = pct+'%';
+  $('#donut').style.background = `conic-gradient(var(--green) ${pct}%, var(--panel2) ${pct}% 100%)`;
+
+  const colors = {backlog:'#9aa1b5', todo:'#3b82f6', doing:'#f59e0b', review:'#8b5cf6', done:'#10b981'};
+  const bars = $('#statusBars'); bars.innerHTML = '';
+  COLS.forEach(c=>{
+    const n = state.tasks.filter(t=>t.col===c.id).length;
+    const w = total? Math.round(n/total*100):0;
+    bars.insertAdjacentHTML('beforeend', `
+      <div class="mini-row"><div class="lbl">${c.name}</div>
+      <div class="tr"><i style="width:${w}%;background:${colors[c.id]}"></i></div>
+      <div class="num">${n}</div></div>`);
+  });
+
+  const prio = {p0:0,p1:0,p2:0};
+  state.tasks.forEach(t=>{ if(prio[t.prio]!==undefined) prio[t.prio]++; });
+  const pb = $('#prioBars'); pb.innerHTML = '';
+  [['p0','P0 高','#ef4444'],['p1','P1 中','#f59e0b'],['p2','P2 低','#3b82f6']].forEach(([k,lbl,c])=>{
+    const w = total? Math.round(prio[k]/total*100):0;
+    pb.insertAdjacentHTML('beforeend', `
+      <div class="mini-row"><div class="lbl">${lbl}</div>
+      <div class="tr"><i style="width:${w}%;background:${c}"></i></div>
+      <div class="num">${prio[k]}</div></div>`);
+  });
+
+  // sparkline: cumulative done over time (synthetic from end dates)
+  const svg = $('#sparkSvg');
+  const withDates = state.tasks.filter(t=>t.end).sort((a,b)=>a.end.localeCompare(b.end));
+  const totalN = withDates.length || 1;
+  let cum = 0;
+  const pts = withDates.map((t,i)=>{
+    if(t.col==='done') cum++;
+    return {x: i/(totalN-1||1)*380+10, y: 110 - cum/totalN*95};
+  });
+  const ideal = [{x:10,y:110},{x:390,y:15}];
+  let path = pts.map((p,i)=> (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+  svg.innerHTML = `
+    <polyline points="10,110 390,15" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="395" y="18" fill="var(--muted)" font-size="9" text-anchor="end">理想燃尽</text>
+  `;
+
+  const doing = state.tasks.filter(t=>t.col==='doing').length;
+  const highRisk = state.risks.filter(r=>r.prob==='high'&&r.impact==='high').length;
+  $('#healthSummary').innerHTML = `
+    <div>📌 任务总数 <b>${total}</b> · 已完成 <b>${done}</b>（${pct}%）</div>
+    <div>🔥 进行中 <b>${doing}</b> 张 ${doing>3?'<span style="color:var(--red)">⚠ WIP 超标，先收尾</span>':'<span style="color:var(--green)">✓ WIP 健康</span>'}</div>
+    <div>⚠️ 高危风险 <b style="color:${highRisk?'var(--red)':'var(--green)'}">${highRisk}</b> 项 ${highRisk?'（进入立即处理区）':'（暂无红色风险）'}</div>
+    <div>🚩 下个里程碑：${esc((state.milestones.find(m=>m.status!=='done')||{name:'已全部达成'}).name)}</div>
+  `;
+}
+
+/* ---------- Render all ---------- */
+function renderAll(){ renderBoard(); renderGantt(); renderMilestones(); renderRisk(); renderStats(); }
+renderAll();
+
+})();
+</script>
+</body>
+</html>
