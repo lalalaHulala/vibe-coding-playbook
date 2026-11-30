@@ -72,11 +72,12 @@ Vibe Coding 的门槛不在写代码，在三个**知识盲区**：
 ## ⚡ 60 秒上手
 
 ```
-1. 打开 index.html 可视化台 → AI 选型页按你的情况出方案，点评分看排行
-2. 复制 templates/AGENTS.md 到你的项目根目录 → 让 AI 读懂你的规矩
-3. 复制 templates/pm-dashboard.html 到项目里 → 浏览器打开 → 填你的任务
-4. 素材库页（index.html）→ 把需要的素材站收进书签
-5. 按 docs/06-playbooks.md 的阶段清单开干
+1. 跑 tools/scan-env.ps1（或 node tools/scan-env.mjs）→ 生成 env-scan.json
+2. 打开 index.html 可视化台 → AI 选型页导入扫描结果 → 自动定档出方案，点评分看排行
+3. 复制 templates/AGENTS.md 到你的项目根目录 → 让 AI 读懂你的规矩
+4. 复制 templates/pm-dashboard.html 到项目里 → 浏览器打开 → 填你的任务
+5. 素材库页（index.html）→ 把需要的素材站收进书签
+6. 按 docs/06-playbooks.md 的阶段清单开干
 ```
 
 **就这么简单。不需要安装任何东西。**
@@ -111,6 +112,9 @@ vibe-coding-playbook/
 │   ├── copilot/                    # instructions + prompts
 │   ├── gemini/ devin/ clinerules/ aider/ skills/
 │   └── README.md                   # 工具×文件矩阵速查
+├── tools/                          # 🔍 本机环境扫描器
+│   ├── scan-env.ps1                # Windows 版（硬件+工具链全量）
+│   └── scan-env.mjs                # 跨平台 Node 版
 ├── LICENSE
 └── CONTRIBUTING.md
 ```
@@ -124,7 +128,7 @@ vibe-coding-playbook/
 | 页签 | 可视化什么 |
 |------|-----------|
 | **台** | 三模块总览：AI 选型热力图 / 项目管理主循环 / 素材星系，点卡片进深页 |
-| **AI 选型** | 按你的项目类型/预算/经验/优先级出方案评分，点任一评分看该维度工具排行 |
+| **AI 选型** | 导入本机扫描自动定档（预算/经验/类型/优先级附推断依据），出方案评分，点任一评分看该维度工具排行 |
 | **项目管理** | 方法地图：主循环动画 + 五纪律 + 三层门禁 + Phase 0-7 阶段轨 |
 | **素材库** | 97 站点 × 10 类可筛选导航，License 绿/橙分级一眼看清 |
 

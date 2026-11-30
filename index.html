@@ -116,6 +116,32 @@ a{color:inherit;text-decoration:none}
 .sit-row{display:flex;align-items:center;gap:12px;padding:5px 0}
 .sit-row .chips{margin-bottom:0;flex:1}
 .sit-label{flex:0 0 52px;font-size:11px;font-weight:800;color:var(--ink-2);letter-spacing:.05em}
+.sit-why{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--ok);background:rgba(46,158,99,.1);
+  border-radius:99px;padding:2px 9px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
+.sit-why.manual{color:var(--warn);background:rgba(217,119,6,.12)}
+
+/* 本机检测 */
+.scan-bar{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px 20px;margin-bottom:22px;box-shadow:var(--shadow)}
+.scan-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.scan-status{font-size:11.5px;font-weight:700;color:var(--ink-2);margin-left:auto}
+.scan-status.ok{color:var(--ok)}
+.btn.sm{padding:8px 14px;font-size:12px;border-radius:10px}
+.scan-paste{margin-top:12px;display:flex;gap:10px;align-items:flex-start}
+.scan-paste textarea{flex:1;min-height:88px;border:1.5px solid var(--line);border-radius:11px;
+  padding:10px 13px;font-size:11.5px;font-family:Consolas,monospace;background:var(--code-bg);
+  color:var(--ink);resize:vertical;outline:none}
+.scan-paste textarea:focus{border-color:var(--ai-bar)}
+.scan-facts{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.fact{font-size:10.5px;font-weight:800;background:var(--code-bg);color:var(--ink-2);
+  border-radius:99px;padding:4px 11px;display:flex;align-items:center;gap:5px;
+  animation:rise .35s ease both}
+.fact b{color:var(--ink)}
+.fact.found{background:var(--ai-bg);color:var(--ai-bar)}
+.scan-infer{margin-top:11px;display:flex;gap:7px;flex-wrap:wrap}
+.ifact{font-size:10px;font-weight:700;color:var(--ok);background:rgba(46,158,99,.1);
+  border:1px solid rgba(46,158,99,.22);border-radius:8px;padding:4px 10px;
+  animation:rise .4s ease both}
 
 /* 方案卡 */
 .plan-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -315,11 +341,27 @@ a{color:inherit;text-decoration:none}
 <!-- ============ AI 选型 ============ -->
 <section class="view" id="view-ai">
   <div class="ai-wrap">
+    <div class="scan-bar">
+      <div class="scan-row">
+        <button class="btn primary sm" onclick="document.getElementById('scanFile').click()">📥 导入扫描结果</button>
+        <input type="file" id="scanFile" accept=".json,application/json" style="display:none" onchange="importScanFile(this)">
+        <button class="btn sm" onclick="toggleScanPaste()">📋 粘贴 JSON</button>
+        <button class="btn sm" onclick="runDemoScan()">▶ 载入本机示例</button>
+        <span class="scan-status" id="scanStatus">未检测 · 手动设定下方方案</span>
+      </div>
+      <div class="scan-paste" id="scanPaste" style="display:none">
+        <textarea id="scanText" placeholder='粘贴 tools/scan-env.ps1 输出的 JSON（schema: vibe-env-scan/1）'></textarea>
+        <button class="btn primary sm" onclick="importScanText()">解析</button>
+      </div>
+      <div class="scan-facts" id="scanFacts"></div>
+      <div class="scan-infer" id="scanInfer"></div>
+    </div>
+
     <div class="sit">
-      <div class="sit-row"><span class="sit-label">项目类型</span><div class="chips" id="sitType"></div></div>
-      <div class="sit-row"><span class="sit-label">预算</span><div class="chips" id="sitBudget"></div></div>
-      <div class="sit-row"><span class="sit-label">经验</span><div class="chips" id="sitExp"></div></div>
-      <div class="sit-row"><span class="sit-label">优先级</span><div class="chips" id="sitPrio"></div></div>
+      <div class="sit-row"><span class="sit-label">项目类型</span><div class="chips" id="sitType"></div><span class="sit-why" id="whyType" style="display:none"></span></div>
+      <div class="sit-row"><span class="sit-label">预算</span><div class="chips" id="sitBudget"></div><span class="sit-why" id="whyBudget" style="display:none"></span></div>
+      <div class="sit-row"><span class="sit-label">经验</span><div class="chips" id="sitExp"></div><span class="sit-why" id="whyExp" style="display:none"></span></div>
+      <div class="sit-row"><span class="sit-label">优先级</span><div class="chips" id="sitPrio"></div><span class="sit-why" id="whyPrio" style="display:none"></span></div>
     </div>
 
     <div class="sec-title">你的方案</div>
@@ -633,6 +675,131 @@ try{
   const saved = JSON.parse(localStorage.getItem("vibe-console-sit") || "null");
   if(saved && typeof saved === "object") sit = Object.assign(sit, saved);
 }catch(e){}
+let sitWhy = {};   // 各维度推断依据（由扫描产生），手动改后转 manual
+let scanData = null;
+
+/* ---- 本机扫描：导入 + 透明推断 ---- */
+const TOOL_LABEL = {
+  claude:"Claude Code", codex:"Codex", gemini:"Gemini CLI", copilot:"Copilot", aider:"Aider",
+  dsh:"DSH", opencode:"OpenCode", cursor:"Cursor", vscode:"VS Code", windsurf:"Windsurf",
+  "claude-desktop":"Claude 桌面版", unity:"Unity", unreal:"Unreal", godot:"Godot",
+  "android-studio":"Android Studio", "wechat-devtools":"微信开发者工具", idea:"IDEA",
+  pycharm:"PyCharm", workbuddy:"WorkBuddy", git:"Git", gh:"GitHub CLI", node:"Node",
+  python:"Python", pip:"pip", go:"Go", rustc:"Rust", java:"Java", dotnet:".NET", php:"PHP",
+  flutter:"Flutter", docker:"Docker", kubectl:"Kubernetes"
+};
+// 硬件/信号 → 事实展示
+function scanFacts(s){
+  const facts = [];
+  if(s.os) facts.push(["💻", s.os]);
+  if(s.cpu) facts.push(["🧠", s.cpu]);
+  if(s.ram_gb) facts.push(["🧮", s.ram_gb + " GB 内存"]);
+  if(s.gpu && !/idd|virtual|basic display|oray/i.test(s.gpu)) facts.push(["🎮", s.gpu]);
+  if(s.disk_free_gb) facts.push(["💾", s.disk_free_gb + " GB 可用"]);
+  const all = [...(s.cli||[]), ...(s.apps||[])];
+  const seen = new Set();
+  all.forEach(t=>{
+    if(seen.has(t)) return;
+    seen.add(t);
+    facts.push(["🔧", TOOL_LABEL[t] || t, true]);
+  });
+  return facts;
+}
+// 扫描结果 → 情况推断（每条附依据，可手动改）
+function deriveSit(s){
+  const cli = new Set(s.cli||[]), apps = new Set(s.apps||[]);
+  const has = t => cli.has(t) || apps.has(t);
+  const why = {};
+  const out = {};
+
+  // 预算：装了付费 AI 工具 → 不设限/适度；只有免费工具 → 免费优先
+  const paid = ["claude","cursor","copilot","windsurf","claude-desktop"].filter(has).length;
+  if(paid >= 2){ out.budget = "flex"; why.budget = `检测到 ${paid} 款付费 AI 工具 → 不设限`; }
+  else if(paid === 1){ out.budget = "mod"; why.budget = "检测到 1 款付费 AI 工具 → 适度投入"; }
+  else { out.budget = "free"; why.budget = "未检测到付费 AI 工具 → 免费优先"; }
+
+  // 经验：工具链广度
+  const chain = ["git","node","python","go","rustc","java","dotnet","docker","kubectl","gh","flutter"].filter(has).length;
+  if(chain >= 6){ out.exp = "pro"; why.exp = `工具链 ${chain} 项 → 老手`; }
+  else if(chain >= 3){ out.exp = "mid"; why.exp = `工具链 ${chain} 项 → 熟手`; }
+  else { out.exp = "new"; why.exp = `工具链 ${chain} 项 → 新手`; }
+
+  // 项目类型：引擎/平台信号优先，其次语言栈
+  if(has("unity") || has("unreal") || has("godot")){ out.type = "game"; why.type = "检测到游戏引擎 → 游戏"; }
+  else if(has("wechat-devtools")){ out.type = "mini"; why.type = "检测到微信开发者工具 → 小程序"; }
+  else if(has("flutter") || has("android-studio")){ out.type = "mobile"; why.type = "检测到移动端工具链 → 移动应用"; }
+  else if(has("dotnet") || has("java") || has("go") || (has("rustc") && !has("node"))){ out.type = "api"; why.type = "检测到后端语言栈 → API / 后端"; }
+  else if(has("python") && !has("node") && !has("vscode")){ out.type = "data"; why.type = "Python 数据栈 → 数据工具"; }
+  else if(has("node")){ out.type = "web"; why.type = "检测到 Node → Web 应用"; }
+  else { out.type = "doc"; why.type = "无明确开发栈 → 文档 / 落地页"; }
+
+  // 优先级：本地大模型/GPU 且预算紧 → 省钱；工具重 → 长任务自主；否则质量稳定
+  const gpuLocal = s.gpu && /nvidia|rtx|geforce|radeon|apple m/i.test(s.gpu);
+  if(out.budget === "free" && gpuLocal){ out.prio = "cheap"; why.prio = "有 GPU、走免费工具 → 省钱"; }
+  else if(chain >= 8 || has("kubectl") || has("docker")){ out.prio = "auto"; why.prio = "工具链重、偏自动化 → 长任务自主"; }
+  else { out.prio = "quality"; why.prio = "默认 → 质量稳定"; }
+
+  return { out, why };
+}
+function applyScan(s, label){
+  scanData = s;
+  const d = deriveSit(s);
+  Object.assign(sit, d.out);
+  sitWhy = d.why;
+  try{ localStorage.setItem("vibe-console-sit", JSON.stringify(sit)); }catch(e){}
+  const facts = scanFacts(s);
+  document.getElementById("scanFacts").innerHTML = facts.map((f,i)=>
+    `<span class="fact ${f[2]?"found":""}" style="animation-delay:${Math.min(i*30,400)}ms">${f[0]} <b>${esc(f[1])}</b></span>`
+  ).join("");
+  document.getElementById("scanInfer").innerHTML = Object.keys(d.why).map(k=>
+    `<span class="ifact">→ ${esc(d.why[k])}</span>`
+  ).join("");
+  const st = document.getElementById("scanStatus");
+  st.textContent = `已检测${label?"·"+esc(label):""} · ${facts.length} 项事实 · 方案已自动更新`;
+  st.classList.add("ok");
+  renderAI();
+}
+function importScanText(){
+  try{
+    const s = JSON.parse(document.getElementById("scanText").value);
+    if(!s || (!s.cli && !s.apps && !s.os)) throw new Error("missing fields");
+    applyScan(s, "粘贴导入");
+    document.getElementById("scanPaste").style.display = "none";
+    toast("扫描结果已解析");
+  }catch(e){ toast("JSON 解析失败，请检查格式"); }
+}
+function importScanFile(input){
+  const f = input.files && input.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const s = JSON.parse(r.result);
+      if(!s || (!s.cli && !s.apps && !s.os)) throw new Error("missing fields");
+      applyScan(s, f.name);
+      toast("扫描结果已导入");
+    }catch(e){ toast("文件解析失败，请确认是 scan-env 输出的 JSON"); }
+  };
+  r.readAsText(f);
+  input.value = "";
+}
+function toggleScanPaste(){
+  const p = document.getElementById("scanPaste");
+  p.style.display = p.style.display === "none" ? "flex" : "none";
+  if(p.style.display === "flex") document.getElementById("scanText").focus();
+}
+// 本机示例：一台真实开发机的扫描输出（tools/scan-env.ps1 实测）
+function runDemoScan(){
+  applyScan({
+    schema:"vibe-env-scan/1", scanned_at:"2026-12-01 00:32:10",
+    os:"Microsoft Windows 11 专业工作站版",
+    cpu:"12th Gen Intel(R) Core(TM) i5-12450H", ram_gb:15.7,
+    gpu:"OrayIddDriver Device", disk_free_gb:150.2,
+    cli:["claude","dsh","git","node","python","pip","rustc","dotnet","docker","kubectl"],
+    apps:["vscode","claude-desktop","pycharm","workbuddy","wechat-devtools"],
+    signals:["claude-config","codex-config","dsh-config","cursor-config","workbuddy-config"]
+  }, "本机示例");
+}
 
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function licOk(lic){
@@ -678,6 +845,8 @@ function renderHome(){
 /* ================= AI 选型 ================= */
 function setSit(k, v){
   sit[k] = v;
+  if(sitWhy[k]) sitWhy[k] = "手动设定 · 覆盖自动推断";
+  else sitWhy[k] = "手动设定";
   try{ localStorage.setItem("vibe-console-sit", JSON.stringify(sit)); }catch(e){}
   renderAI();
 }
@@ -706,10 +875,19 @@ function computePlan(){
 }
 function renderAI(){
   // 情况设定
-  [["type","sitType"],["budget","sitBudget"],["exp","sitExp"],["prio","sitPrio"]].forEach(([k,id])=>{
+  [["type","sitType","whyType"],["budget","sitBudget","whyBudget"],["exp","sitExp","whyExp"],["prio","sitPrio","whyPrio"]].forEach(([k,id,wid])=>{
     document.getElementById(id).innerHTML = SIT[k].map(o=>
       `<button class="chip-btn sm ${sit[k]===o.id?"on":""}" onclick="setSit('${k}','${o.id}')">${o.name}</button>`
     ).join("");
+    const w = document.getElementById(wid);
+    if(sitWhy[k]){
+      w.style.display = "";
+      w.textContent = sitWhy[k].length > 30 ? sitWhy[k].slice(0,29) + "…" : sitWhy[k];
+      w.title = sitWhy[k];
+      w.classList.toggle("manual", /手动/.test(sitWhy[k]));
+    }else{
+      w.style.display = "none";
+    }
   });
   renderPlan();
   renderDims();
