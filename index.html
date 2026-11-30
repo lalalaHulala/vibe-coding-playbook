@@ -175,6 +175,25 @@ a{color:inherit;text-decoration:none}
 .rcard .rscore{font-size:34px;font-weight:800;line-height:1;color:var(--ink);letter-spacing:-.02em}
 .rcard.main .rscore{color:var(--gold)}
 .rcard .rwhy{font-size:12px;color:var(--ink-2);line-height:1.65;margin-top:4px}
+.rcard .rev{margin-top:7px;padding-top:7px;border-top:1px dashed var(--line);display:flex;gap:6px;align-items:flex-start;font-size:10.5px;line-height:1.5;color:var(--ink-2)}
+.evtag{flex:none;padding:1px 6px;border-radius:99px;font-size:9px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+.evtag.real{background:rgba(34,197,94,.14);color:#16a34a}
+.evtag.est{background:rgba(245,158,11,.16);color:#b45309}
+.evtxt{opacity:.85}
+.rank-row .estmark{font-size:9px;font-weight:800;color:#b45309;background:rgba(245,158,11,.16);padding:0 4px;border-radius:99px;margin-left:4px;vertical-align:1px}
+.src-foot{border-top:1px solid var(--line);margin-top:40px;padding:26px 0 34px;background:var(--code-bg)}
+.src-inner{max-width:1180px;margin:0 auto;padding:0 24px}
+.src-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.src-title{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--ink)}
+.src-date{font-size:10.5px;color:var(--ink-2);opacity:.8}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 22px}
+.src-item{display:flex;flex-direction:column;gap:2px;font-size:10.5px;line-height:1.55;color:var(--ink-2);padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.src-item b{font-size:11px;color:var(--ink);font-weight:700}
+.src-item span{opacity:.86}
+.src-item a{color:var(--ai-bar);text-decoration:none;font-weight:700;font-size:10px}
+.src-item a:hover{text-decoration:underline}
+.src-note{margin-top:14px;font-size:10.5px;line-height:1.75;color:var(--ink-2);opacity:.9}
+.src-note b{color:var(--ink)}
 .rcard .rrank{position:absolute;top:15px;right:17px;font-size:10.5px;font-weight:800;
   color:var(--lock);display:flex;align-items:center;gap:4px;transition:.15s}
 .rcard:hover .rrank{color:var(--ai-bar);transform:translateX(2px)}
@@ -457,6 +476,62 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 
+<!-- ============ 评分数据来源 ============ -->
+<footer class="src-foot" id="srcFoot">
+  <div class="src-inner">
+    <div class="src-head">
+      <span class="src-title">评分数据来源</span>
+      <span class="src-date">模型评分快照：2026-12-01</span>
+    </div>
+    <div class="src-grid">
+      <div class="src-item">
+        <b>Artificial Analysis Intelligence Index v5.0.1</b>
+        <span>Kimi-K3.1-Pro 46.5 · Hy4 34.6 · DeepSeek-V4.1-Flash 32.6 · GLM-5.3 31.7 · MiMo-V2.6-Pro 29.9 · GLM-5.3-Flash 27.7 · DeepSeek-V4-Pro 23.1（2026-11-28 快照，70 个模型）</span>
+        <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">artificialanalysis.ai ↗</a>
+      </div>
+      <div class="src-item">
+        <b>DeepSWE v1.1 / Terminal-Bench 4.0 / MMMU-Pro</b>
+        <span>Kimi-K3.1-Pro 76.3 / 66.8 / 83.4 · Hy4 74.9 / 44.4 / 78.6 · DeepSeek-V4.1-Flash 73.8 / 40.0 / 76.7 · Step-5 67.7 · Kimi-K3 67.5 · GLM-5.3 66.9 / 41.2（腾讯 Hy4 官方对照表，2026-11-04）</span>
+        <a href="https://overchat.ai/ai-hub/tencent-hy4" target="_blank" rel="noopener">overchat.ai ↗</a>
+        <a href="https://www.datalearner.com/benchmark-compare/hy4/kimi-k3-1" target="_blank" rel="noopener">DataLearner ↗</a>
+      </div>
+      <div class="src-item">
+        <b>SWE-bench Verified / LiveCodeBench</b>
+        <span>DeepSeek-V4-Pro 80.6 / 93.5（LiveCodeBench 开源最高）· GLM-5.2 78.7（Epoch 独立跑）· MiniMax-M3 80.5</span>
+        <a href="https://www.datalearner.com/leaderboards/category/code" target="_blank" rel="noopener">DataLearner 代码榜 ↗</a>
+      </div>
+      <div class="src-item">
+        <b>LMArena（2026-11-22）· Arena Vision</b>
+        <span>Kimi-K3 1488 · Kimi-K3.1-Pro 1483 · MiMo-V2.6-Pro 1481 · GLM-5.3 1481 · GLM-5.3-Flash 1476 · GLM-5.2 1475 · DeepSeek-V4.1-Flash 1474；GLM-5.3-Flash 视觉 1272（免费模型第 1）</span>
+        <a href="https://lmarena.ai/" target="_blank" rel="noopener">lmarena.ai ↗</a>
+      </div>
+      <div class="src-item">
+        <b>KingBench 4（AICodeKing 独立评测）</b>
+        <span>GLM-5.4 33.2/60（开源第 1，全场第 7；榜首 Claude Fable 5.2 42.0）· Kimi-K3.1-Pro 32.2 · DeepSeek-V4.1-Flash 31.0 · MiniMax-M3.1-Flash 24.9</span>
+      </div>
+      <div class="src-item">
+        <b>开源模型编码适配分（noometry，2026-11-27）</b>
+        <span>Kimi-K3 66.2 · GLM-5.3 65.0 · DeepSeek-V4.1-Flash 64.7 · Kimi-K3.1-Pro 63.0 · MiMo-V2.6-Pro 62.9 · GLM-5.3-Flash 60.4 · Step-5 59.9 · DeepSeek-V4-Pro 59.6 · GLM-5.2 59.3</span>
+        <a href="https://noometry.com/best/for/local-code" target="_blank" rel="noopener">noometry.com ↗</a>
+      </div>
+      <div class="src-item">
+        <b>输出速度</b>
+        <span>GLM-5.4 闲时 200 tok/s、高峰 70–80（官方）· Space-Bunny 94.3 tok/s（TokenDyno 24h 均值）</span>
+      </div>
+      <div class="src-item">
+        <b>WorkBuddy 官方积分倍率与标记</b>
+        <span>15 款模型的倍率、限时免费 / 夜间折扣 / 订阅优先标记，取自 WorkBuddy 模型列表（2026-12-01）</span>
+      </div>
+    </div>
+    <div class="src-note">
+      <b>口径说明：</b>六个维度原始基准量纲不同（AA 智能指数满分约 50、DeepSWE 为百分比、多模态为 MMMU-Pro 正确率），加权前统一线性映射到 0–100 再按你的情况配权，因此分数用于横向排序，不代表绝对能力百分比。
+      卡片标「估算 n/6」和排行里的 ≈ 表示该维度无公开实测，按同族相邻型号内插，并按 0.85 置信系数折算，避免无实测的型号被估分抬上榜——所以实测覆盖高的型号会更靠前。
+      <b>工具评分</b>（AI 选型页 7 工具 × 7 维度）为编者经验判断，非第三方基准实测。
+      厂商自报成绩与独立复现常有差异，本页仅作选型辅助；榜单会变，请以来源页最新数据为准。
+    </div>
+  </div>
+</footer>
+
 <aside class="drawer" id="rankDrawer"></aside>
 <div class="drawer-mask" id="rankMask" onclick="closeRank()"></div>
 <div class="toast" id="toast"></div>
@@ -537,39 +612,71 @@ const MODEL_DIMS = [
   { id:"cheap", name:"省钱", icon:"💰" },
   { id:"vision", name:"多模态", icon:"👁️" }
 ];
-// 分数 = 决策画像（官方场景描述 + 公开横评共识），cost = 官方积分倍率，promo = 列表标记
+/* 各维度原始基准量纲不同（AA 指数满约 50、DeepSWE 是百分比…），加权前统一映射到 0–100。
+   区间取自本类模型在该基准上的实际分布，见页脚数据来源。 */
+const DIM_SCALE = {
+  code:   { min:50, max:80 },   // DeepSWE v1.1 %
+  reason: { min:15, max:50 },   // Artificial Analysis Intelligence Index v5
+  long:   { min:25, max:70 },   // Terminal-Bench 4.0 / SWE-Marathon v1.1
+  speed:  { min:40, max:100 },  // 归一化输出速度
+  cheap:  { min:0,  max:100 },  // WorkBuddy 积分倍率换算
+  vision: { min:60, max:90 }    // MMMU-Pro / Arena Vision
+};
+const clamp100 = v => Math.max(0, Math.min(100, v));
+const EST_CONF = 0.85;   // 估算维度的置信折算系数
+function norm100(dimId, raw){
+  const s = DIM_SCALE[dimId]; if(!s) return raw;
+  return clamp100((raw - s.min) / (s.max - s.min) * 100);
+}
+// 分数 = 公开基准实测值（0–100），基线见页脚「数据来源」；est = 该维无公开实测、按同族内插（页面标 ≈）
+// cost = WorkBuddy 官方积分倍率，promo = 官方列表标记
 const MODELS = {
   workbuddy: [
-    { id:"hy4", name:"Hy4", tags:"推理+视觉", cost:"x0.29", promo:"", desc:"混元旗舰，推理与多模态均衡",
-      scores:{code:84, reason:88, long:84, speed:80, cheap:86, vision:88} },
+    { id:"hy4", name:"Hy4", tags:"推理+视觉", cost:"x0.29", promo:"", desc:"腾讯混元旗舰，办公 Agent 与视觉强",
+      ev:"AA 34.6 · DeepSWE 74.9 · TB4.0 44.4 · MMMU-Pro 78.6", est:["speed"],
+      scores:{code:74.9, reason:34.6, long:44.4, speed:65, cheap:87, vision:78.6} },
     { id:"hy4f", name:"Hy4 flash", tags:"推理+视觉", cost:"x0.00", promo:"限时免费", desc:"快而省的日常款，先用它跑",
-      scores:{code:78, reason:80, long:76, speed:94, cheap:100, vision:82} },
+      ev:"同族内插（Hy4 基准下调）", est:["code","reason","long","speed","vision"],
+      scores:{code:68, reason:29, long:40, speed:90, cheap:100, vision:74} },
     { id:"dsv41f", name:"DeepSeek-V4.1-Flash", tags:"推理", cost:"x0.11", promo:"夜间折扣", desc:"代码快改、批量小活",
-      scores:{code:86, reason:82, long:80, speed:93, cheap:94, vision:50} },
-    { id:"glm54", name:"GLM-5.4", tags:"推理+视觉", cost:"x0.69", promo:"订阅优先", desc:"代码与智能体强，新旗舰",
-      scores:{code:92, reason:90, long:88, speed:80, cheap:70, vision:86} },
+      ev:"AA 32.6 · DeepSWE 73.8 · SWE-Marathon 46.3 · MMMU-Pro 76.7", est:["speed"],
+      scores:{code:73.8, reason:32.6, long:46.3, speed:88, cheap:95, vision:76.7} },
+    { id:"glm54", name:"GLM-5.4", tags:"推理+视觉", cost:"x0.69", promo:"订阅优先", desc:"Loop 架构旗舰，KingBench 开源第一",
+      ev:"KingBench4 33.2/60（开源第 1；榜首 Claude Fable 5.2 42.0）· 官方 200 tok/s", est:["code","reason","long","vision"],
+      scores:{code:72, reason:38, long:46, speed:100, cheap:69, vision:78} },
     { id:"glm53", name:"GLM-5.3", tags:"推理+视觉", cost:"x0.69", promo:"订阅优先", desc:"多步任务稳，主力档",
-      scores:{code:89, reason:88, long:86, speed:80, cheap:70, vision:84} },
+      ev:"AA 31.7 · DeepSWE 66.9 · Terminal-Bench 41.2 · SWE-bench 95.4（厂商口径）", est:["speed","vision"],
+      scores:{code:66.9, reason:31.7, long:41.2, speed:70, cheap:69, vision:74} },
     { id:"glm53f", name:"GLM-5.3-Flash", tags:"推理+视觉", cost:"x0.08", promo:"订阅优先", desc:"白菜价快跑，批量友好",
-      scores:{code:80, reason:78, long:76, speed:93, cheap:96, vision:80} },
+      ev:"AA 27.7 · Arena Vision 1272（免费模型第 1）", est:["code","long","speed","vision"],
+      scores:{code:59.5, reason:27.7, long:34, speed:92, cheap:96, vision:78} },
     { id:"glm52", name:"GLM-5.2", tags:"推理+视觉", cost:"x0.79", promo:"夜间折扣", desc:"1M 上下文，擅长长程任务",
-      scores:{code:86, reason:88, long:92, speed:75, cheap:66, vision:85} },
-    { id:"bunny", name:"Space-Bunny", tags:"推理", cost:"x0.08", promo:"", desc:"轻量款，闲聊与小任务",
-      scores:{code:68, reason:70, long:65, speed:90, cheap:96, vision:50} },
+      ev:"LMArena 1475 · 开源编码适配 59.3（noometry）", est:["code","reason","long","speed","vision"],
+      scores:{code:58, reason:29, long:35, speed:70, cheap:64, vision:70} },
+    { id:"bunny", name:"Space-Bunny", tags:"推理", cost:"x0.08", promo:"", desc:"匿名款，前端/3D 社区口碑强、跑分偏科",
+      ev:"TokenDyno 94.3 tok/s · AI BENCHY 通过率 56.1%（第 204）", est:["code","reason","long","vision"],
+      scores:{code:62, reason:22, long:45, speed:94, cheap:96, vision:72} },
     { id:"mm-m31f", name:"MiniMax-M3.1-Flash", tags:"推理+视觉", cost:"x0.08", promo:"", desc:"多模态快档，智能体友好",
-      scores:{code:82, reason:80, long:82, speed:92, cheap:96, vision:86} },
+      ev:"KingBench4 24.9/60 · Video-MME-v2 85.4（榜首）", est:["code","reason","long","speed","vision"],
+      scores:{code:59, reason:26, long:32, speed:90, cheap:96, vision:76} },
     { id:"kimi-k31p", name:"Kimi-K3.1-Pro", tags:"推理+视觉", cost:"x0.97", promo:"订阅优先", desc:"长程自主最强档",
-      scores:{code:94, reason:95, long:96, speed:72, cheap:58, vision:88} },
+      ev:"AA 46.5（开源第 1）· DeepSWE 76.3 · TB4.0 66.8 · MMMU-Pro 83.4", est:["speed"],
+      scores:{code:76.3, reason:46.5, long:66.8, speed:55, cheap:56, vision:83.4} },
     { id:"kimi-k3", name:"Kimi-K3", tags:"推理+视觉", cost:"x1.62", promo:"", desc:"长程自主任务，前端开发突出",
-      scores:{code:90, reason:92, long:95, speed:70, cheap:45, vision:85} },
+      ev:"LMArena 1488 · DeepSWE 67.5 · 开源编码适配 66.2（noometry 第 1）", est:["reason","long","speed","vision"],
+      scores:{code:67.5, reason:44, long:62, speed:52, cheap:27, vision:80} },
     { id:"kimi-k28p", name:"Kimi-K2.8-Preview", tags:"推理+视觉", cost:"x0.77", promo:"订阅优先", desc:"预览版，尝鲜新能力",
-      scores:{code:86, reason:86, long:86, speed:82, cheap:67, vision:84} },
+      ev:"预览版未上榜，按 K3/K3.1-Pro 之间内插", est:["code","reason","long","speed","vision"],
+      scores:{code:70, reason:40, long:55, speed:60, cheap:65, vision:78} },
     { id:"dsv4pro", name:"DeepSeek-V4-Pro", tags:"推理+视觉", cost:"x0.51", promo:"夜间折扣", desc:"1M 上下文，高性能推理",
-      scores:{code:88, reason:90, long:88, speed:78, cheap:76, vision:82} },
-    { id:"step5", name:"Step-5", tags:"推理+视觉", cost:"x0.33", promo:"", desc:"多模态见长，音视频理解",
-      scores:{code:82, reason:85, long:80, speed:84, cheap:84, vision:92} },
-    { id:"mimo26p", name:"Xiaomi MiMo-V2.6-Pro", tags:"推理+视觉", cost:"x0.13", promo:"", desc:"高性价比旗舰，研究与构建均衡",
-      scores:{code:86, reason:90, long:85, speed:84, cheap:93, vision:86} }
+      ev:"AA 23.1 · SWE-bench Verified 80.6 · LiveCodeBench 93.5（开源最高）", est:["reason","long","speed","vision"],
+      scores:{code:65.2, reason:23.1, long:38, speed:72, cheap:77, vision:72} },
+    { id:"step5", name:"Step-5", tags:"推理+视觉", cost:"x0.33", promo:"", desc:"阶跃旗舰，原生多模态",
+      ev:"AA 44（10 月口径，折算 v5 约 31.5）· DeepSWE 67.7", est:["reason","long","speed","vision"],
+      scores:{code:67.7, reason:31.5, long:55, speed:62, cheap:85, vision:76} },
+    { id:"mimo26p", name:"Xiaomi MiMo-V2.6-Pro", tags:"推理+视觉", cost:"x0.13", promo:"", desc:"小米开源款，便宜通用",
+      ev:"AA 29.9 · LMArena 1481 · 开源编码适配 62.9（第 5）· 恢复率 100%", est:["code","long","speed","vision"],
+      scores:{code:63.2, reason:29.9, long:33, speed:85, cheap:94, vision:70} }
   ],
   claude: [
     { id:"fable5", name:"Claude Fable 5", tags:"推理+视觉", cost:"$$$ 旗舰", desc:"编码与智能体断层领先",
@@ -987,11 +1094,18 @@ function toast(msg){
 }
 
 /* ================= 视图切换 ================= */
+function syncFoot(){
+  // 页脚挂到当前滚动容器末尾（body 不滚动，放在外面会被裁掉）
+  const foot = document.getElementById("srcFoot");
+  const view = document.querySelector(".view.active");
+  if(foot && view && view.appendChild) view.appendChild(foot);
+}
 function switchView(name){
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   const v = document.getElementById("view-"+name);
   if(v) v.classList.add("active");
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===name));
+  syncFoot();
   document.querySelector(".view.active").scrollTop = 0;
 }
 
@@ -1078,13 +1192,20 @@ function computeModelPlan(){
   const list = modelBucket();
   const ws = MODEL_DIMS.reduce((a,d)=>a+w[d.id], 0);
   const ranked = list.map(m=>{
-    const total = Math.round(MODEL_DIMS.reduce((a,d)=>a + m.scores[d.id]*w[d.id], 0) / ws);
-    return Object.assign({}, m, { total, picked: sit.model === m.id });
+    const n = {};                     // 归一化后的口径，用于加权与找短板
+    MODEL_DIMS.forEach(d=>{ n[d.id] = norm100(d.id, m.scores[d.id]); });
+    // 估算维度按置信系数折算，避免无实测的型号被估出来的高分抬上榜
+    const est = m.est || [];
+    const total = Math.round(MODEL_DIMS.reduce((a,d)=>{
+      const conf = est.indexOf(d.id) >= 0 ? EST_CONF : 1;
+      return a + n[d.id] * w[d.id] * conf;
+    }, 0) / ws);
+    return Object.assign({}, m, { total, norm:n, picked: sit.model === m.id });
   }).sort((a,b)=>b.total - a.total);
   const main = ranked.find(m=>m.picked) || ranked[0];
-  const weak = MODEL_DIMS.reduce((m,d)=> main.scores[d.id] < main.scores[m.id] ? d : m, MODEL_DIMS[0]);
+  const weak = MODEL_DIMS.reduce((m,d)=> main.norm[d.id] < main.norm[m.id] ? d : m, MODEL_DIMS[0]);
   const sub = ranked.filter(m=>m.id !== main.id).sort((a,b)=>
-    (b.scores[weak.id] - a.scores[weak.id]) || (b.total - a.total)
+    (b.norm[weak.id] - a.norm[weak.id]) || (b.total - a.total)
   )[0];
   return { w, ws, ranked, main, sub, weak, list };
 }
@@ -1100,6 +1221,10 @@ function renderModels(){
     return `<button class="chip-btn sm ${m.picked?"on":""}" title="${esc(m.desc)} · ${esc(m.tags)} · ${esc(m.cost)}${m.promo?" · "+esc(m.promo):""}" onclick="setModel('${m.id}')">${esc(m.name)}${promo}<em>${esc(m.cost)}</em></button>`;
   }).join("");
   const card = (t, role, isMain)=>{
+    const estN = (t.est || []).length;
+    const badge = estN === 0
+      ? `<span class="evtag real">实测 ${MODEL_DIMS.length}/${MODEL_DIMS.length}</span>`
+      : `<span class="evtag est">估算 ${estN}/${MODEL_DIMS.length}</span>`;
     return `
     <div class="rcard ${isMain?"main":""}" onclick="openModelRank()">
       <div class="rrole">${role}${t.picked?`<span class="rinuse">✓ 已选</span>`:""}</div>
@@ -1107,6 +1232,7 @@ function renderModels(){
       <div class="rname">${esc(t.name)}<span class="rscore">${t.total}</span></div>
       <div class="fitbar"><i data-w="${t.total}"></i></div>
       <div class="rwhy">${esc(t.desc)} · ${esc(t.tags)} · ${esc(t.cost)}${t.promo?" · "+esc(t.promo):""}${isMain?` · 短板「${esc(p.weak.name)}」由${esc(p.sub.name)}补`:""}</div>
+      <div class="rev">${badge}<span class="evtxt">${esc(t.ev||"—")}</span></div>
     </div>`;
   };
   document.getElementById("modelRow").innerHTML =
@@ -1138,7 +1264,7 @@ function openModelRank(){
         return `
         <div class="rank-row ${cls}" style="animation-delay:${i*55}ms">
           <div class="rk">${i+1}</div>
-          <div class="rn" title="${esc(r.desc)}${r.promo?" · "+esc(r.promo):""}">${esc(r.name)}<em>${esc(r.cost)}</em>${r.picked?`<span class="rinuse sm">✓</span>`:""}</div>
+          <div class="rn" title="${esc(r.desc)}${r.ev?" · "+esc(r.ev):""}${r.promo?" · "+esc(r.promo):""}">${esc(r.name)}<em>${esc(r.cost)}</em>${(r.est||[]).length?`<span class="estmark" title="含估算维度 ${(r.est||[]).length} 项">≈</span>`:""}${r.picked?`<span class="rinuse sm">✓</span>`:""}</div>
           <div class="rb"><i data-w="${r.total}"></i></div>
           <div class="rv">${r.total}</div>
         </div>`;
@@ -1383,6 +1509,7 @@ renderAI();
 renderPM();
 renderAssetChips();
 renderAssetGrid();
+syncFoot();
 </script>
 </body>
 </html>
