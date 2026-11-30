@@ -213,9 +213,11 @@ a{color:inherit;text-decoration:none}
 .dim-cell .dc-icon{font-size:14px}
 .dim-cell .dc-name{font-size:11px;font-weight:800;color:var(--ink-2)}
 .dim-cell .dc-val{font-size:29px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:4px;
-  display:flex;align-items:baseline;gap:7px}
+  display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;row-gap:1px}
 .dim-cell .dc-by{font-size:9.5px;font-weight:800;color:var(--ai-bar);
-  background:var(--ai-bg);border-radius:99px;padding:2px 8px}
+  background:var(--ai-bg);border-radius:99px;padding:2px 8px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dim-cell .dcm{font-size:10px;font-weight:800;color:#b45309;margin-left:1px;vertical-align:2px}
 .dim-cell .dc-by.sub{color:#8a6d0b;background:var(--hu-bg)}
 [data-theme="dark"] .dim-cell .dc-by.sub{color:#e8cf8f}
 .dim-cell .dc-bar{height:5px;border-radius:99px;background:var(--code-bg);margin-top:9px;overflow:hidden}
@@ -411,7 +413,7 @@ a{color:inherit;text-decoration:none}
     <div class="sit-row" style="margin-bottom:18px"><input class="host-input" id="modelInput" placeholder="手动输入模型名…" maxlength="24" onkeydown="if(event.key==='Enter')setModelManual()"><button class="btn sm" onclick="setModelManual()">设定</button></div>
     <div class="plan-row" id="modelRow"></div>
 
-    <div class="sec-title" style="margin-top:28px">维度评分</div>
+    <div class="sec-title" style="margin-top:28px">模型维度评分</div>
     <div class="dim-grid" id="dimGrid"></div>
   </div>
 </section>
@@ -605,13 +607,25 @@ const TOOLS = [
 
 /* ---- 模型列表（按主力工具给出可选模型） ---- */
 const MODEL_DIMS = [
-  { id:"code", name:"代码", icon:"🧩" },
-  { id:"reason", name:"推理", icon:"🧠" },
-  { id:"long", name:"长任务", icon:"🧵" },
-  { id:"speed", name:"速度", icon:"⚡" },
-  { id:"cheap", name:"省钱", icon:"💰" },
-  { id:"vision", name:"多模态", icon:"👁️" }
+  { id:"code",   name:"代码",   icon:"🧩", bench:"DeepSWE v1.1 实测" },
+  { id:"reason", name:"推理",   icon:"🧠", bench:"AA 智能指数 v5" },
+  { id:"long",   name:"长任务", icon:"🧵", bench:"Terminal-Bench 4.0 / SWE-Marathon" },
+  { id:"speed",  name:"速度",   icon:"⚡", bench:"输出速度（tok/s）" },
+  { id:"cheap",  name:"省钱",   icon:"💰", bench:"积分倍率换算" },
+  { id:"vision", name:"多模态", icon:"👁️", bench:"MMMU-Pro / Arena Vision" }
 ];
+/* 维度格里的短名（否则 136px 的格子放不下全名） */
+const M_SHORT = {
+  hy4:"Hy4", hy4f:"Hy4F", dsv41f:"V4.1F", glm54:"GLM-5.4", glm53:"GLM-5.3",
+  glm53f:"5.3F", glm52:"GLM-5.2", bunny:"Bunny", "mm-m31f":"M3.1F",
+  "kimi-k31p":"K3.1P", "kimi-k3":"K3", "kimi-k28p":"K2.8P",
+  dsv4pro:"V4-Pro", step5:"Step-5", mimo26p:"MiMo", dsv4flash:"V4F", dsv41:"V4.1"
+};
+function mshort(m){
+  if(!m) return "";
+  if(M_SHORT[m.id]) return M_SHORT[m.id];
+  return m.name.replace(/^Claude\s+/,"").replace(/^Xiaomi\s+/,"").replace(/^MiniMax-/,"");
+}
 /* 各维度原始基准量纲不同（AA 指数满约 50、DeepSWE 是百分比…），加权前统一映射到 0–100。
    区间取自本类模型在该基准上的实际分布，见页脚数据来源。 */
 const DIM_SCALE = {
@@ -1243,30 +1257,48 @@ function renderModels(){
     });
   });
 }
-function openModelRank(){
+function openModelRank(dimId){
   const p = computeModelPlan();
   const drawer = document.getElementById("rankDrawer");
   const mask = document.getElementById("rankMask");
-  const top = MODEL_DIMS.map(d=>({ d, w:p.w[d.id] })).sort((a,b)=>b.w-a.w).slice(0,3);
-  const desc = "按你的情况加权：" + top.map(x=>`${x.d.name} ${Math.round(x.w/p.ws*100)}%`).join(" · ");
+  const hostName = sit.host ? ((SIT.host.find(o=>o.id===sit.host)||{}).name || sit.host) : "通用";
+  const fmt = v => Number.isInteger(v) ? v : Math.round(v*10)/10;
+  let icon, title, desc, rows;
+
+  if(!dimId){
+    icon = "🧩"; title = "模型综合分";
+    const top = MODEL_DIMS.map(d=>({ d, w:p.w[d.id] })).sort((a,b)=>b.w-a.w).slice(0,3);
+    desc = "按你的情况加权：" + top.map(x=>`${x.d.name} ${Math.round(x.w/p.ws*100)}%`).join(" · ");
+    rows = p.ranked.map(m=>({ name:m.name, cost:m.cost, val:m.total, w:m.total, picked:m.picked,
+      est:(m.est||[]).length > 0, ev:m.ev, promo:m.promo }));
+  }else{
+    const d = MODEL_DIMS.find(x=>x.id===dimId) || MODEL_DIMS[0];
+    icon = d.icon; title = "模型 · " + d.name;
+    desc = `「${hostName}」${p.list.length} 款按${d.bench}排 · ≈ 表示该维无公开实测`;
+    rows = p.ranked.slice().sort((a,b)=>b.scores[d.id] - a.scores[d.id]).map(m=>({
+      name:m.name, cost:m.cost, val:m.scores[d.id], w:Math.round(m.norm[d.id]),
+      picked:m.picked, est:(m.est||[]).indexOf(d.id) >= 0, ev:m.ev, promo:m.promo
+    }));
+  }
+
   drawer.innerHTML = `
     <div class="drawer-head">
       <div>
         <div class="dh-label">模型排行</div>
-        <div class="dh-title">🧩 模型综合分</div>
+        <div class="dh-title">${icon} ${esc(title)}</div>
       </div>
       <button class="icon-btn" onclick="closeRank()" title="关闭">✕</button>
     </div>
     <div class="dh-desc">${esc(desc)}</div>
     <div class="rank-list">
-      ${p.ranked.map((r,i)=>{
+      ${rows.map((r,i)=>{
         const cls = r.picked ? "main" : (i===0 ? "top" : "");
         return `
         <div class="rank-row ${cls}" style="animation-delay:${i*55}ms">
           <div class="rk">${i+1}</div>
-          <div class="rn" title="${esc(r.desc)}${r.ev?" · "+esc(r.ev):""}${r.promo?" · "+esc(r.promo):""}">${esc(r.name)}<em>${esc(r.cost)}</em>${(r.est||[]).length?`<span class="estmark" title="含估算维度 ${(r.est||[]).length} 项">≈</span>`:""}${r.picked?`<span class="rinuse sm">✓</span>`:""}</div>
-          <div class="rb"><i data-w="${r.total}"></i></div>
-          <div class="rv">${r.total}</div>
+          <div class="rn" title="${esc(r.ev||r.name)}${r.promo?" · "+esc(r.promo):""}">${esc(r.name)}<em>${esc(r.cost)}</em>${r.est?`<span class="estmark" title="该维为估算值">≈</span>`:""}${r.picked?`<span class="rinuse sm">✓</span>`:""}</div>
+          <div class="rb"><i data-w="${r.w}"></i></div>
+          <div class="rv">${fmt(r.val)}</div>
         </div>`;
       }).join("")}
     </div>`;
@@ -1358,17 +1390,21 @@ function renderPlan(){
   });
 }
 function renderDims(){
-  const p = computePlan();
-  document.getElementById("dimGrid").innerHTML = DIMS.map((d,i)=>{
-    const mv = p.main.scores[d.id], sv = p.sub.scores[d.id];
-    const useSub = sv > mv;
-    const val = Math.max(mv, sv);
-    const by = useSub ? p.sub.short : p.main.short;
+  // 维度评分对象 = 当前主力工具下的模型（不是工具本身）
+  const p = computeModelPlan();
+  const grid = document.getElementById("dimGrid");
+  if(!grid) return;
+  grid.innerHTML = MODEL_DIMS.map((d,i)=>{
+    const mv = p.main.norm[d.id];
+    const useSub = p.sub && p.sub.norm[d.id] > mv;
+    const val = Math.round(useSub ? p.sub.norm[d.id] : mv);
+    const by = useSub ? p.sub : p.main;
+    const est = (by.est || []).indexOf(d.id) >= 0;
     return `
-    <button class="dim-cell" style="animation-delay:${i*45}ms" onclick="openRank('${d.id}')">
+    <button class="dim-cell" style="animation-delay:${i*45}ms" onclick="openModelRank('${d.id}')">
       <div class="dc-rank">排行 ↗</div>
-      <div class="dc-top"><span class="dc-icon">${d.icon}</span><span class="dc-name">${d.name}</span></div>
-      <div class="dc-val">${val}<span class="dc-by ${useSub?"sub":""}">${esc(by)}</span></div>
+      <div class="dc-top"><span class="dc-icon">${d.icon}</span><span class="dc-name">${d.name}${est?`<span class="dcm" title="该维无公开实测，按同族内插">≈</span>`:""}</span></div>
+      <div class="dc-val"><span>${val}</span>${useSub?`<span class="dc-by sub" title="这维由${esc(by.name)}补">${esc(mshort(by))}</span>`:""}</div>
       <div class="dc-bar"><i data-w="${val}"></i></div>
     </button>`;
   }).join("");
