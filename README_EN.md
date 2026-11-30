@@ -60,7 +60,7 @@ Vibe Coding's real barrier isn't writing code — it's three **knowledge gaps**:
 ## ⚡ 60-Second Start
 
 ```
-1. Open index.html visual console → AI Selection tab → pick tools by project type
+1. Open index.html visual console → AI Selection tab → get plan scores for your situation, click a score for rankings
 2. Copy templates/AGENTS.md into your project root
 3. Copy templates/pm-dashboard.html → open in browser → fill in your tasks
 4. Bookmark asset sites from the Assets tab (index.html)
@@ -78,7 +78,7 @@ No installation required. Everything is static.
 | Tab | What it visualizes |
 |-----|--------------------|
 | **Console** | Three live modules: AI selection heatmap / PM main loop / asset galaxy |
-| **AI Selection** | Interactive 8 types × 7 tools matrix with fit bars + stage weapon table |
+| **AI Selection** | Plan scores computed from your project type / budget / experience / priority; click any score for the per-dimension tool ranking |
 | **PM** | Method map: animated loop, 5 disciplines, 3 gates, Phase 0–7 rail |
 | **Assets** | 97 sites × 10 categories, filterable, License green/amber at a glance |
 

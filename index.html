@@ -101,40 +101,102 @@ a{color:inherit;text-decoration:none}
 @keyframes pulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.75);opacity:0}}
 
 /* ===== AI 选型视图 ===== */
-.ai-wrap{max-width:1100px;margin:0 auto;padding:36px 24px 60px}
+.ai-wrap{max-width:1100px;margin:0 auto;padding:32px 24px 60px}
 .sec-title{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--ink-2);margin-bottom:12px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
 .chip-btn{padding:9px 16px;border-radius:99px;font-size:12.5px;font-weight:700;
   background:var(--card);border:1.5px solid var(--line);transition:.15s}
 .chip-btn:hover{border-color:var(--ai-bar);color:var(--ai-bar);transform:translateY(-1px)}
 .chip-btn.on{background:var(--ai-bar);color:#fff;border-color:transparent}
-.result{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
-@media(max-width:760px){.result{grid-template-columns:1fr}}
-.rcard{border-radius:16px;padding:18px 20px;border:1.5px solid var(--line);background:var(--card);
-  animation:rise .4s cubic-bezier(.2,.8,.3,1) both}
+.chip-btn.sm{padding:6px 12px;font-size:11.5px}
+
+/* 情况设定 */
+.sit{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:16px 20px;margin-bottom:28px;box-shadow:var(--shadow)}
+.sit-row{display:flex;align-items:center;gap:12px;padding:5px 0}
+.sit-row .chips{margin-bottom:0;flex:1}
+.sit-label{flex:0 0 52px;font-size:11px;font-weight:800;color:var(--ink-2);letter-spacing:.05em}
+
+/* 方案卡 */
+.plan-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.plan-row{grid-template-columns:1fr}}
+.rcard{border-radius:16px;padding:18px 22px;border:1.5px solid var(--line);background:var(--card);
+  cursor:pointer;position:relative;overflow:hidden;
+  animation:rise .4s cubic-bezier(.2,.8,.3,1) both;transition:border-color .18s,transform .18s}
+.rcard:hover{transform:translateY(-2px);border-color:var(--ai-bar)}
 .rcard.main{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow),var(--shadow)}
+.rcard.main:hover{border-color:var(--gold)}
 .rcard .rrole{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--ink-2)}
-.rcard .rname{font-size:22px;font-weight:800;margin:4px 0 2px}
+.rcard .rname{font-size:21px;font-weight:800;margin:2px 0 0;display:flex;align-items:baseline;gap:10px}
 .rcard.main .rname{color:var(--gold)}
-.rcard .rwhy{font-size:12px;color:var(--ink-2);line-height:1.65}
-.fitbar{height:6px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}
+.rcard .rscore{font-size:34px;font-weight:800;line-height:1;color:var(--ink);letter-spacing:-.02em}
+.rcard.main .rscore{color:var(--gold)}
+.rcard .rwhy{font-size:12px;color:var(--ink-2);line-height:1.65;margin-top:4px}
+.rcard .rrank{position:absolute;top:15px;right:17px;font-size:10.5px;font-weight:800;
+  color:var(--lock);display:flex;align-items:center;gap:4px;transition:.15s}
+.rcard:hover .rrank{color:var(--ai-bar);transform:translateX(2px)}
+.fitbar{height:6px;border-radius:99px;background:var(--line);margin:12px 0 4px;overflow:hidden}
 .fitbar i{display:block;height:100%;width:0;border-radius:99px;
   background:linear-gradient(90deg,var(--ai-bar),var(--gold));transition:width .8s cubic-bezier(.2,.8,.3,1)}
-.bars{display:flex;flex-direction:column;gap:9px}
-.brow{display:grid;grid-template-columns:88px 1fr 34px;gap:10px;align-items:center;font-size:11.5px}
-.brow .bname{font-weight:700;text-align:right;color:var(--ink-2)}
-.brow .btrack{height:8px;border-radius:99px;background:var(--code-bg);overflow:hidden}
-.brow .btrack i{display:block;height:100%;width:0;border-radius:99px;background:var(--ai-bar);
+.rcard:not(.main) .fitbar i{background:var(--ai-bar)}
+
+/* 维度评分格 */
+.dim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:11px}
+.dim-cell{background:var(--card);border:1.5px solid var(--line);border-radius:15px;
+  padding:14px 15px 13px;cursor:pointer;text-align:left;position:relative;overflow:hidden;
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+  animation:rise .45s cubic-bezier(.2,.8,.3,1) both}
+.dim-cell:hover{transform:translateY(-3px);border-color:var(--ai-bar);box-shadow:var(--shadow)}
+.dim-cell .dc-top{display:flex;align-items:center;gap:6px}
+.dim-cell .dc-icon{font-size:14px}
+.dim-cell .dc-name{font-size:11px;font-weight:800;color:var(--ink-2)}
+.dim-cell .dc-val{font-size:29px;font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:4px;
+  display:flex;align-items:baseline;gap:7px}
+.dim-cell .dc-by{font-size:9.5px;font-weight:800;color:var(--ai-bar);
+  background:var(--ai-bg);border-radius:99px;padding:2px 8px}
+.dim-cell .dc-by.sub{color:#8a6d0b;background:var(--hu-bg)}
+[data-theme="dark"] .dim-cell .dc-by.sub{color:#e8cf8f}
+.dim-cell .dc-bar{height:5px;border-radius:99px;background:var(--code-bg);margin-top:9px;overflow:hidden}
+.dim-cell .dc-bar i{display:block;height:100%;width:0;border-radius:99px;background:var(--ai-bar);
   transition:width .7s cubic-bezier(.2,.8,.3,1)}
-.brow .bval{font-weight:800;font-size:11px;color:var(--ink-2)}
-.stages{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
-.stage-btn{padding:8px 13px;border-radius:10px;font-size:11.5px;font-weight:700;
-  background:var(--card);border:1.5px solid var(--line);transition:.15s;display:flex;gap:6px;align-items:center}
-.stage-btn:hover{border-color:var(--ai-bar)}
-.stage-btn.on{background:var(--ai-bar);color:#fff;border-color:transparent}
-.stage-detail{background:var(--code-bg);border-radius:13px;padding:15px 18px;font-size:13px;
-  animation:rise .35s ease both}
-.stage-detail b{color:var(--ai-bar)}
+.dim-cell .dc-rank{position:absolute;top:11px;right:13px;font-size:10px;color:var(--lock);
+  font-weight:800;transition:.15s}
+.dim-cell:hover .dc-rank{color:var(--ai-bar);transform:translateX(2px)}
+
+/* 排行抽屉 */
+.drawer-mask{position:fixed;inset:0;background:rgba(15,20,35,.42);opacity:0;pointer-events:none;
+  transition:opacity .25s;z-index:150;backdrop-filter:blur(2px)}
+.drawer-mask.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);background:var(--card);
+  border-left:1px solid var(--line);z-index:160;transform:translateX(102%);
+  transition:transform .32s cubic-bezier(.2,.8,.3,1);display:flex;flex-direction:column;
+  box-shadow:-16px 0 40px rgba(15,20,35,.18)}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  padding:22px 22px 6px}
+.dh-label{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--ink-2)}
+.dh-title{font-size:20px;font-weight:800;margin-top:3px;display:flex;align-items:center;gap:8px}
+.dh-desc{padding:0 22px 14px;font-size:12px;color:var(--ink-2);line-height:1.7}
+.rank-list{flex:1;overflow:auto;padding:4px 22px 30px;display:flex;flex-direction:column;gap:8px}
+.rank-row{display:grid;grid-template-columns:26px 84px 1fr 34px;gap:10px;align-items:center;
+  padding:11px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--code-bg);
+  animation:rise .35s cubic-bezier(.2,.8,.3,1) both}
+.rank-row .rk{font-size:13px;font-weight:800;color:var(--lock);text-align:center}
+.rank-row .rn{font-size:12px;font-weight:800}
+.rank-row .rb{height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.rank-row .rb i{display:block;height:100%;width:0;border-radius:99px;background:var(--lock);
+  transition:width .65s cubic-bezier(.2,.8,.3,1)}
+.rank-row .rv{font-size:12px;font-weight:800;text-align:right}
+.rank-row.main{border-color:var(--gold);background:var(--hu-bg)}
+.rank-row.main .rk{color:var(--gold)}
+.rank-row.main .rn{color:#8a6d0b}
+.rank-row.main .rb i{background:linear-gradient(90deg,var(--ai-bar),var(--gold))}
+.rank-row.sub{border-color:var(--ai-bar);background:var(--ai-bg)}
+.rank-row.sub .rk{color:var(--ai-bar)}
+.rank-row.sub .rn{color:var(--ai-bar)}
+.rank-row.sub .rb i{background:var(--ai-bar)}
+.rank-row.top .rk{color:var(--ai-bar)}
+[data-theme="dark"] .rank-row.main .rn{color:#e8cf8f}
 
 /* ===== 项目管理视图 ===== */
 .pm-wrap{max-width:1100px;margin:0 auto;padding:36px 24px 60px;display:flex;flex-direction:column;gap:30px}
@@ -222,9 +284,9 @@ a{color:inherit;text-decoration:none}
 <section class="view active" id="view-home">
   <div class="console">
     <div class="mod" onclick="switchView('ai')">
-      <div class="mod-head"><h2>AI 选型</h2><span class="mod-metric">8 类项目 × 7 工具</span></div>
+      <div class="mod-head"><h2>AI 选型</h2><span class="mod-metric">5 工具 × 7 维度评分</span></div>
       <div class="mod-body"><div class="heat" id="homeHeat"></div></div>
-      <div class="mod-foot">进入选型矩阵 →</div>
+      <div class="mod-foot">进入选型评分 →</div>
     </div>
     <div class="mod" onclick="switchView('pm')">
       <div class="mod-head"><h2>项目管理</h2><span class="mod-metric">5 纪律 · 3 门禁</span></div>
@@ -253,14 +315,18 @@ a{color:inherit;text-decoration:none}
 <!-- ============ AI 选型 ============ -->
 <section class="view" id="view-ai">
   <div class="ai-wrap">
-    <div class="sec-title">项目类型</div>
-    <div class="chips" id="typeChips"></div>
-    <div class="result" id="aiResult"></div>
-    <div class="sec-title">同型对比</div>
-    <div class="bars" id="aiBars"></div>
-    <div class="sec-title" style="margin-top:30px">阶段武器</div>
-    <div class="stages" id="stageChips"></div>
-    <div class="stage-detail" id="stageDetail"></div>
+    <div class="sit">
+      <div class="sit-row"><span class="sit-label">项目类型</span><div class="chips" id="sitType"></div></div>
+      <div class="sit-row"><span class="sit-label">预算</span><div class="chips" id="sitBudget"></div></div>
+      <div class="sit-row"><span class="sit-label">经验</span><div class="chips" id="sitExp"></div></div>
+      <div class="sit-row"><span class="sit-label">优先级</span><div class="chips" id="sitPrio"></div></div>
+    </div>
+
+    <div class="sec-title">你的方案</div>
+    <div class="plan-row" id="planRow"></div>
+
+    <div class="sec-title" style="margin-top:28px">维度评分</div>
+    <div class="dim-grid" id="dimGrid"></div>
   </div>
 </section>
 
@@ -324,6 +390,8 @@ a{color:inherit;text-decoration:none}
   </div>
 </section>
 
+<aside class="drawer" id="rankDrawer"></aside>
+<div class="drawer-mask" id="rankMask" onclick="closeRank()"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -358,16 +426,62 @@ const AI_TYPES = [
     scores:[68,70,62,65,88] }
 ];
 
-const AI_STAGES = [
-  { name:"想法→需求", icon:"💡", tool:"任意对话 AI + PRD 模板", use:"不写代码。产出：PRD + 范围冻结清单" },
-  { name:"架构设计", icon:"📐", tool:"Claude Code · Plan Mode", use:"产出：技术方案、目录结构、数据模型" },
-  { name:"骨架搭建", icon:"🏗️", tool:"Cursor / Claude Code", use:"大任务一把梭，但限定在骨架范围内" },
-  { name:"功能迭代", icon:"🔁", tool:"Cursor（日常）+ Claude Code（硬骨头）", use:"最小纵向切片，一次一个闭环" },
-  { name:"调试修复", icon:"🐛", tool:"Claude Code", use:"红队提示让它自己找 bug" },
-  { name:"重构优化", icon:"♻️", tool:"Claude Code", use:"多文件重构是它的主场" },
-  { name:"测试审查", icon:"🧪", tool:"Claude Code / Copilot PR Agent", use:"让 AI 假设代码有 bug 列失败场景" },
-  { name:"部署运维", icon:"🚀", tool:"Codex CLI / Gemini CLI", use:"脚本化批量、CI 集成" }
+const DIMS = [
+  { id:"onboard", name:"上手速度", icon:"🚀", desc:"安装配置、学习曲线、首次产出速度" },
+  { id:"long",    name:"长任务",   icon:"🧵", desc:"大上下文、多文件、自主执行不跑偏" },
+  { id:"quality", name:"代码质量", icon:"💎", desc:"重构能力、架构感、bug 率" },
+  { id:"cost",    name:"成本",     icon:"💰", desc:"免费额度、订阅价、token 消耗" },
+  { id:"eco",     name:"生态",     icon:"🔌", desc:"插件、MCP、社区与更新速度" },
+  { id:"ide",     name:"IDE 体验", icon:"🖥️", desc:"内联编辑、实时预览、调试贴合度" },
+  { id:"cn",      name:"中文",     icon:"🀄", desc:"中文提示词理解、中文文档与社区" }
 ];
+
+const TOOLS = [
+  { id:"claude", name:"Claude Code", short:"Claude",
+    scores:{onboard:72, long:96, quality:94, cost:58, eco:88, ide:70, cn:84},
+    strength:"长任务与重构是主场，终端流" },
+  { id:"cursor", name:"Cursor", short:"Cursor",
+    scores:{onboard:92, long:80, quality:86, cost:66, eco:90, ide:96, cn:80},
+    strength:"IDE 体验与前端迭代最快" },
+  { id:"codex", name:"Codex", short:"Codex",
+    scores:{onboard:70, long:84, quality:82, cost:74, eco:72, ide:64, cn:72},
+    strength:"批量脚本与 CI 集成稳" },
+  { id:"gemini", name:"Gemini CLI", short:"Gemini",
+    scores:{onboard:78, long:82, quality:74, cost:92, eco:70, ide:62, cn:76},
+    strength:"免费额度大，数据批处理友好" },
+  { id:"copilot", name:"Copilot", short:"Copilot",
+    scores:{onboard:90, long:66, quality:72, cost:76, eco:86, ide:88, cn:70},
+    strength:"补全顺手，轻量任务零负担" }
+];
+
+const SIT = {
+  type: [
+    { id:"web", name:"Web 应用" }, { id:"mobile", name:"移动应用" },
+    { id:"desktop", name:"桌面应用" }, { id:"game", name:"游戏" },
+    { id:"data", name:"数据工具" }, { id:"mini", name:"小程序" },
+    { id:"api", name:"API / 后端" }, { id:"doc", name:"文档 / 落地页" }
+  ],
+  budget: [
+    { id:"free", name:"免费优先" }, { id:"mod", name:"适度投入" }, { id:"flex", name:"不设限" }
+  ],
+  exp: [
+    { id:"new", name:"新手" }, { id:"mid", name:"熟手" }, { id:"pro", name:"老手" }
+  ],
+  prio: [
+    { id:"speed", name:"快速出活" }, { id:"quality", name:"质量稳定" },
+    { id:"cheap", name:"省钱" }, { id:"auto", name:"长任务自主" }
+  ]
+};
+
+const SIT_MODS = {
+  type: {
+    web:{ide:8,quality:2}, mini:{ide:8}, mobile:{long:6,eco:4}, desktop:{long:6,eco:4},
+    game:{long:10,quality:4}, data:{cost:6,long:6}, api:{quality:8,long:6}, doc:{onboard:10,ide:2}
+  },
+  budget: { free:{cost:12,eco:-2}, mod:{cost:4}, flex:{cost:-6,quality:4,long:4} },
+  exp: { new:{onboard:10,ide:4,long:-4}, mid:{}, pro:{long:8,quality:6,onboard:-6} },
+  prio: { speed:{onboard:8,ide:6}, quality:{quality:8,long:4}, cheap:{cost:10}, auto:{long:10,quality:2} }
+};
 
 const PRINCIPLES = [
   { name:"最小纵向切片", icon:"🗡️", ok:"一次只做一个边界清晰的可验证闭环", bad:"AI 一次改 30 个文件，问题无法定位" },
@@ -511,11 +625,14 @@ const SITES = [
 ];
 
 /* ================= 状态 ================= */
-let curType = "web";
-let curStage = 0;
 let curPr = 0;
 let curPhase = 0;
 let curCat = "all";
+let sit = { type:"web", budget:"mod", exp:"mid", prio:"quality" };
+try{
+  const saved = JSON.parse(localStorage.getItem("vibe-console-sit") || "null");
+  if(saved && typeof saved === "object") sit = Object.assign(sit, saved);
+}catch(e){}
 
 function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function licOk(lic){
@@ -559,49 +676,137 @@ function renderHome(){
 }
 
 /* ================= AI 选型 ================= */
-function renderAI(){
-  document.getElementById("typeChips").innerHTML = AI_TYPES.map(t=>`
-    <button class="chip-btn ${t.id===curType?"on":""}" onclick="selectType('${t.id}')">${t.name}</button>`).join("");
-  renderAIResult();
-  document.getElementById("stageChips").innerHTML = AI_STAGES.map((s,i)=>`
-    <button class="stage-btn ${i===curStage?"on":""}" onclick="selectStage(${i})">${s.icon} ${s.name}</button>`).join("");
-  renderStageDetail();
+function setSit(k, v){
+  sit[k] = v;
+  try{ localStorage.setItem("vibe-console-sit", JSON.stringify(sit)); }catch(e){}
+  renderAI();
 }
-function renderAIResult(){
-  const t = AI_TYPES.find(x=>x.id===curType) || AI_TYPES[0];
-  const sMain = TOOLS5.indexOf(t.main);
-  const sSub = TOOLS5.indexOf(t.sub);
-  document.getElementById("aiResult").innerHTML = `
-    <div class="rcard main">
-      <div class="rrole">主力</div>
-      <div class="rname">${esc(t.main)}</div>
-      <div class="rwhy">${esc(t.why)}</div>
-      <div class="fitbar"><i data-w="${t.scores[sMain<0?0:sMain]}"></i></div>
-    </div>
-    <div class="rcard">
-      <div class="rrole">辅助</div>
-      <div class="rname" style="color:var(--ai-bar)">${esc(t.sub)}</div>
-      <div class="rwhy">补盲区：硬骨头任务 / 长任务换终端打法</div>
-      <div class="fitbar"><i data-w="${t.scores[sSub<0?1:sSub]}" style="background:var(--ai-bar)"></i></div>
+function computeWeights(){
+  const w = { onboard:15, long:15, quality:15, cost:10, eco:10, ide:15, cn:10 };
+  ["type","budget","exp","prio"].forEach(k=>{
+    const mods = (SIT_MODS[k] || {})[sit[k]] || {};
+    Object.keys(mods).forEach(d=>{ w[d] = (w[d]||0) + mods[d]; });
+  });
+  Object.keys(w).forEach(d=>{ if(w[d] < 2) w[d] = 2; });
+  return w;
+}
+function computePlan(){
+  const w = computeWeights();
+  const ws = DIMS.reduce((a,d)=>a+w[d.id], 0);
+  const ranked = TOOLS.map(t=>{
+    const total = Math.round(DIMS.reduce((a,d)=>a + t.scores[d.id]*w[d.id], 0) / ws);
+    return Object.assign({}, t, { total });
+  }).sort((a,b)=>b.total - a.total);
+  const main = ranked[0];
+  const weak = DIMS.reduce((m,d)=> main.scores[d.id] < main.scores[m.id] ? d : m, DIMS[0]);
+  const sub = ranked.slice(1).sort((a,b)=>
+    (b.scores[weak.id] - a.scores[weak.id]) || (b.total - a.total)
+  )[0];
+  return { w, ws, ranked, main, sub, weak };
+}
+function renderAI(){
+  // 情况设定
+  [["type","sitType"],["budget","sitBudget"],["exp","sitExp"],["prio","sitPrio"]].forEach(([k,id])=>{
+    document.getElementById(id).innerHTML = SIT[k].map(o=>
+      `<button class="chip-btn sm ${sit[k]===o.id?"on":""}" onclick="setSit('${k}','${o.id}')">${o.name}</button>`
+    ).join("");
+  });
+  renderPlan();
+  renderDims();
+}
+function renderPlan(){
+  const p = computePlan();
+  const card = (t, role, isMain)=>{
+    const rankTxt = role === "主力" ? "综合排行 ↗" : "综合排行 ↗";
+    return `
+    <div class="rcard ${isMain?"main":""}" onclick="openRank('overall')">
+      <div class="rrole">${role}</div>
+      <div class="rrank">${rankTxt}</div>
+      <div class="rname">${esc(t.name)}<span class="rscore">${t.total}</span></div>
+      <div class="fitbar"><i data-w="${t.total}"></i></div>
+      <div class="rwhy">${esc(t.strength)}${isMain?` · 短板「${esc(p.weak.name)}」由${esc(p.sub.short)}补`:""}</div>
     </div>`;
-  document.getElementById("aiBars").innerHTML = t.scores.map((s,i)=>`
-    <div class="brow">
-      <div class="bname">${TOOL_SHORT[i]}</div>
-      <div class="btrack"><i data-w="${s}" style="${i===sMain?"background:linear-gradient(90deg,var(--ai-bar),var(--gold))":""}"></i></div>
-      <div class="bval">${s}</div>
-    </div>`).join("");
+  };
+  document.getElementById("planRow").innerHTML =
+    card(p.main, "主力", true) + card(p.sub, "辅助", false);
   requestAnimationFrame(()=>{
-    document.querySelectorAll("#aiResult .fitbar i, #aiBars .btrack i").forEach(el=>{
+    document.querySelectorAll("#planRow .fitbar i").forEach(el=>{
       el.style.width = el.dataset.w + "%";
     });
   });
 }
-function selectType(id){ curType = id; renderAI(); }
-function selectStage(i){ curStage = i; renderAI(); }
-function renderStageDetail(){
-  const s = AI_STAGES[curStage];
-  document.getElementById("stageDetail").innerHTML =
-    `<b>${s.icon} ${esc(s.name)} · ${esc(s.tool)}</b><div style="margin-top:6px;color:var(--ink-2)">${esc(s.use)}</div>`;
+function renderDims(){
+  const p = computePlan();
+  document.getElementById("dimGrid").innerHTML = DIMS.map((d,i)=>{
+    const mv = p.main.scores[d.id], sv = p.sub.scores[d.id];
+    const useSub = sv > mv;
+    const val = Math.max(mv, sv);
+    const by = useSub ? p.sub.short : p.main.short;
+    return `
+    <button class="dim-cell" style="animation-delay:${i*45}ms" onclick="openRank('${d.id}')">
+      <div class="dc-rank">排行 ↗</div>
+      <div class="dc-top"><span class="dc-icon">${d.icon}</span><span class="dc-name">${d.name}</span></div>
+      <div class="dc-val">${val}<span class="dc-by ${useSub?"sub":""}">${esc(by)}</span></div>
+      <div class="dc-bar"><i data-w="${val}"></i></div>
+    </button>`;
+  }).join("");
+  requestAnimationFrame(()=>{
+    document.querySelectorAll("#dimGrid .dc-bar i").forEach(el=>{
+      el.style.width = el.dataset.w + "%";
+    });
+  });
+}
+function openRank(dimId){
+  const p = computePlan();
+  const drawer = document.getElementById("rankDrawer");
+  const mask = document.getElementById("rankMask");
+  let title, icon, desc, rows;
+
+  if(dimId === "overall"){
+    title = "综合排行"; icon = "🏆";
+    const top = DIMS.map(d=>({ d, w:p.w[d.id] })).sort((a,b)=>b.w-a.w).slice(0,4);
+    desc = "按你的情况加权：" + top.map(x=>`${x.d.name} ${Math.round(x.w/p.ws*100)}%`).join(" · ");
+    rows = p.ranked.map(t=>({ name:t.name, short:t.short, val:t.total, id:t.id }));
+  }else{
+    const d = DIMS.find(x=>x.id===dimId) || DIMS[0];
+    title = d.name; icon = d.icon; desc = d.desc;
+    rows = TOOLS.map(t=>({ name:t.name, short:t.short, val:t.scores[d.id], id:t.id }))
+      .sort((a,b)=>b.val-a.val);
+  }
+
+  const mainId = p.main.id, subId = p.sub.id;
+  drawer.innerHTML = `
+    <div class="drawer-head">
+      <div>
+        <div class="dh-label">评分排行</div>
+        <div class="dh-title">${icon} ${esc(title)}</div>
+      </div>
+      <button class="icon-btn" onclick="closeRank()" title="关闭">✕</button>
+    </div>
+    <div class="dh-desc">${esc(desc)}</div>
+    <div class="rank-list">
+      ${rows.map((r,i)=>{
+        const cls = r.id===mainId ? "main" : r.id===subId ? "sub" : (i===0 ? "top" : "");
+        return `
+        <div class="rank-row ${cls}" style="animation-delay:${i*55}ms">
+          <div class="rk">${i+1}</div>
+          <div class="rn">${esc(r.short)}</div>
+          <div class="rb"><i data-w="${r.val}"></i></div>
+          <div class="rv">${r.val}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  mask.classList.add("open");
+  drawer.classList.add("open");
+  requestAnimationFrame(()=>{
+    drawer.querySelectorAll(".rb i").forEach(el=>{
+      el.style.width = el.dataset.w + "%";
+    });
+  });
+}
+function closeRank(){
+  document.getElementById("rankDrawer").classList.remove("open");
+  document.getElementById("rankMask").classList.remove("open");
 }
 
 /* ================= 项目管理 ================= */
