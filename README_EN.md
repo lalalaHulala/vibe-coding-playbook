@@ -42,6 +42,17 @@ Vibe Coding's real barrier isn't writing code — it's three **knowledge gaps**:
 **Part 4 · Playbooks**
 - [06 · Playbooks](docs/06-playbooks.md) — battle maps per project type
 
+**Part 5 · Harness Integration**
+- [07 · Harness Integration](docs/07-harness-integration.md) — auto-inject rules into Claude Code / Cursor / Copilot / Codex / Gemini
+- [integrations/](integrations/) — one-command installer + tool×file matrix
+
+```powershell
+.\integrations\install.ps1 -Target ..\my-project   # Windows
+```
+```bash
+./integrations/install.sh ../my-project            # macOS / Linux
+```
+
 ---
 
 ## ⚡ 60-Second Start

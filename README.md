@@ -48,6 +48,23 @@ Vibe Coding 的门槛不在写代码，在三个**知识盲区**：
 
 - **[06 · Playbooks](docs/06-playbooks.md)** —— Web / 移动 / 桌面 / 游戏 / 数据 / 小程序，每类一张作战地图
 
+### 🔌 第五部分 · Harness 接入
+
+- **[07 · Harness 工具接入](docs/07-harness-integration.md)** —— 规则自动注入 Claude Code / Cursor / Copilot / Codex / Gemini 等
+- **[integrations/](integrations/)** —— 一键安装包：一条命令让任何 AI 工具守规矩
+
+```powershell
+# Windows：把方法论装进你的项目
+.\integrations\install.ps1 -Target ..\my-project
+```
+
+```bash
+# macOS / Linux
+./integrations/install.sh ../my-project
+```
+
+装完即得：`AGENTS.md`（单一事实源）+ 各工具桥接规则 + Claude Code 五个斜杠命令（`/vibe-plan` `/vibe-slice` `/vibe-redteam` 等）。
+
 ---
 
 ## ⚡ 60 秒上手
@@ -69,18 +86,28 @@ Vibe Coding 的门槛不在写代码，在三个**知识盲区**：
 ```
 vibe-coding-playbook/
 ├── README.md                       ← 你在这里
+├── AGENTS.md                       # 本仓库自用的 AI 规范（dogfooding）
 ├── docs/
 │   ├── 01-ai-selection.md          # AI 工具选型矩阵
 │   ├── 02-project-management.md    # 项目管理方法论
 │   ├── 03-context-engineering.md   # 上下文工程（AGENTS.md 体系）
 │   ├── 04-visual-pm.md             # 可视化管理指南
 │   ├── 05-assets.md                # 素材来源大全
-│   └── 06-playbooks.md             # 按项目类型作战手册
+│   ├── 06-playbooks.md             # 按项目类型作战手册
+│   └── 07-harness-integration.md   # Harness 工具接入指南
 ├── templates/
 │   ├── AGENTS.md                   # AI 行为规范模板（直接复制用）
 │   ├── PRD-template.md             # 需求文档模板
 │   ├── spec-template.md            # 任务规格模板
 │   └── pm-dashboard.html           # ⭐ 项目管理可视化看板
+├── integrations/                   # 🔌 harness 接入包
+│   ├── install.ps1 / install.sh    # 一键安装器（实测通过）
+│   ├── core/AGENTS.md              # 规则单一事实源
+│   ├── claude-code/                # CLAUDE.md 桥接 + 5 个斜杠命令
+│   ├── cursor/rules/               # .mdc 规则（alwaysApply）
+│   ├── copilot/                    # instructions + prompts
+│   ├── gemini/ devin/ clinerules/ aider/ skills/
+│   └── README.md                   # 工具×文件矩阵速查
 ├── LICENSE
 └── CONTRIBUTING.md
 ```

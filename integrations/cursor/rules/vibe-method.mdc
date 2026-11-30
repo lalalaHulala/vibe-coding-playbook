@@ -1,0 +1,27 @@
+---
+description: Vibe Coding Playbook 核心方法论——最小纵向切片、DoD、熔断、文档纪律
+alwaysApply: true
+---
+
+# Vibe 方法论（核心规则）
+
+本项目遵循 Vibe Coding Playbook 方法论。规则的单一事实源是仓库根目录 `AGENTS.md`——先读它，本文件是它的强制补充。
+
+## 强制行为
+
+1. **最小纵向切片**：一次只做一个边界清晰的可验证闭环。禁止「把这个系统完善一下」式黑盒大改。
+2. **先问约束**：任务没写「不动什么」→ 先向用户确认约束，再动手。
+3. **禁止顺手重构**：只改任务相关内容，不为未发生的需求提前抽象。
+4. **DoD 纪律**：任务完成 = 测试通过 + docs/progress.md 更新 + 有决策则记 docs/decisions.md + commit message 说清原因。
+5. **熔断**：同一文件反复修改 3 次仍失败 → 停止报告用户，不进入重试循环。
+6. **文档优先级**：AGENTS.md → 用户本次要求 → docs/prd.md → docs/spec-*.md → docs/progress.md → 现有代码。冲突不许静默猜测。
+7. **开工前必查** docs/progress.md 与相关 spec，文档有答案不重复问。
+
+## 禁止行为
+
+- 禁止 git add . 一把梭提交；一次切片一个 commit
+- 禁止删除测试来让测试变绿
+- 禁止绕过 lint / typecheck / CI
+- 禁止未告知用户就引入新外部依赖
+
+完整方法论：https://github.com/lalalaHulala/vibe-coding-playbook
