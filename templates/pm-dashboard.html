@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vibe Skill Tree · AI 任务技能树</title>
+<title>技能树</title>
 <style>
 :root{
   --bg:#f7f8fa; --ink:#1f2430; --ink-2:#5a6272;
@@ -22,116 +22,94 @@
   --shadow:0 2px 6px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.3);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
 body{background:var(--bg);color:var(--ink);line-height:1.6;
-  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;overflow-x:hidden}
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;overflow:hidden}
 button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
 input,textarea{font-family:inherit;color:var(--ink)}
 
-/* ===== Header ===== */
-.hero{background:linear-gradient(135deg,#1b3f7a,#2f6fdb);color:#fff;padding:26px 30px 22px}
-.hero-inner{max-width:1560px;margin:0 auto}
-.hero h1{font-size:23px;letter-spacing:1px;margin-bottom:6px}
-.hero p{font-size:13px;opacity:.92;margin-bottom:14px}
-.legend{display:flex;gap:12px;flex-wrap:wrap}
-.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;
-  background:rgba(255,255,255,.14);border-radius:99px;padding:4px 12px}
-.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-.dot.ai{background:#7fb0ff}.dot.hu{background:#ffd94d}.dot.lk{background:#8a93a6}
+/* ===== 顶栏 ===== */
+.topnav{height:54px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.tabs{display:flex;gap:6px}
+.tab{padding:8px 18px;border-radius:10px;font-size:13px;font-weight:700;color:var(--ink-2);transition:.15s}
+.tab:hover{background:var(--code-bg);color:var(--ink)}
+.tab.active{background:var(--ai-bar);color:#fff}
+.icon-btn{width:34px;height:34px;border-radius:9px;font-size:15px;display:flex;
+  align-items:center;justify-content:center;transition:.15s}
+.icon-btn:hover{background:var(--code-bg)}
 
-/* ===== Stats ===== */
-.stats{max-width:1560px;margin:-18px auto 0;padding:0 24px;display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;position:relative;z-index:2}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
-  box-shadow:var(--shadow);animation:rise .55s cubic-bezier(.2,.8,.3,1) both}
-.stat:nth-child(2){animation-delay:.07s}.stat:nth-child(3){animation-delay:.14s}
-.stat:nth-child(4){animation-delay:.21s}.stat:nth-child(5){animation-delay:.28s}
-.stat .label{font-size:11.5px;color:var(--ink-2);letter-spacing:.04em}
-.stat .value{font-size:26px;font-weight:800;line-height:1.25}
-.stat .value small{font-size:13px;font-weight:600;color:var(--ink-2)}
-.stat .bar{height:5px;border-radius:99px;background:var(--line);margin-top:8px;overflow:hidden}
-.stat .bar i{display:block;height:100%;border-radius:99px;width:0;transition:width 1s cubic-bezier(.2,.8,.3,1)}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* ===== 视图 ===== */
+.view{display:none;height:calc(100vh - 54px);overflow:auto;animation:viewIn .28s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
-/* ===== Toolbar ===== */
-.toolbar{max-width:1560px;margin:16px auto 0;padding:0 24px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{padding:8px 14px;border-radius:10px;font-size:12.5px;font-weight:600;
-  background:var(--card);border:1px solid var(--line);transition:.15s;white-space:nowrap}
+/* ===== 生成向导 ===== */
+.wizard{max-width:520px;margin:0 auto;padding:52px 24px 60px}
+.wstep{display:flex;gap:16px;margin-bottom:34px}
+.wnum{flex:0 0 30px;height:30px;border-radius:50%;background:var(--ai-bar);color:#fff;
+  font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.wbody{flex:1;min-width:0}
+.wtitle{font-size:15px;font-weight:800;margin-bottom:10px}
+.wbody textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);padding:12px 14px;font-size:13px;resize:vertical;outline:none;transition:border-color .15s}
+.wbody textarea:focus{border-color:var(--ai-bar)}
+.wbody textarea.json{min-height:130px;font-family:Consolas,monospace;font-size:12px;background:var(--code-bg)}
+.wfoot{text-align:center;padding-top:6px}
+.linkish{font-size:12.5px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+.linkish:hover{color:var(--ai-bar)}
+
+/* ===== 按钮 ===== */
+.btn{padding:9px 16px;border-radius:10px;font-size:13px;font-weight:700;
+  background:var(--card);border:1px solid var(--line);transition:.15s;white-space:nowrap;display:inline-block}
 .btn:hover{border-color:var(--ai-bar);color:var(--ai-bar);transform:translateY(-1px)}
 .btn.primary{background:var(--ai-bar);color:#fff;border-color:transparent}
 .btn.primary:hover{filter:brightness(1.1);color:#fff}
-.btn.ghost{background:transparent}
-.zoom-group{margin-left:auto;display:flex;gap:6px;align-items:center}
-.zoom-group .btn{padding:6px 11px}
-.zoom-label{font-size:12px;color:var(--ink-2);min-width:44px;text-align:center}
+.btn.big{padding:12px 26px;font-size:14px;border-radius:12px}
 
-/* ===== Context / guide panels ===== */
-.panel-wrap{max-width:1560px;margin:14px auto 0;padding:0 24px;display:grid;
-  grid-template-columns:1fr 1fr;gap:14px}
-@media(max-width:980px){.panel-wrap{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:12px 16px;border-bottom:1px solid var(--line)}
-.panel-head h2{font-size:14px}
-.panel-head .hint{font-size:11px;color:var(--ink-2)}
-.panel-body{padding:14px 16px}
-.ctx-pre{background:var(--code-bg);border-radius:10px;padding:13px 14px;font-size:12px;
-  white-space:pre-wrap;word-break:break-all;font-family:Consolas,monospace;color:var(--ai-pre);
-  max-height:180px;overflow:auto}
-.steps{display:flex;flex-direction:column;gap:9px}
-.step{display:flex;gap:10px;align-items:flex-start;font-size:12.5px}
-.step .no{flex:0 0 22px;height:22px;border-radius:50%;background:var(--ai-bar);color:#fff;
-  font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.step b{color:var(--ai-bar)}
-.json-area{width:100%;min-height:88px;border:1px solid var(--line);border-radius:10px;
-  background:var(--code-bg);padding:10px 12px;font-size:12px;font-family:Consolas,monospace;
-  resize:vertical;margin-top:10px}
-
-/* ===== Assets strip ===== */
-.assets-wrap{max-width:1560px;margin:14px auto 0;padding:0 24px}
-.asset-row{display:flex;gap:10px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);
-  border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:12px;
-  box-shadow:var(--shadow);animation:chipIn .5s cubic-bezier(.2,.8,.3,1) both;position:relative}
-.chip .ico{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
-  justify-content:center;font-size:12px;background:var(--ai-bg)}
-.chip .note{color:var(--ink-2);font-size:11px;max-width:190px;overflow:hidden;
+/* ===== 技能树视图 ===== */
+#view-tree{overflow:hidden;display:none;flex-direction:column}
+#view-tree.active{display:flex}
+.tree-bar{height:50px;flex:0 0 50px;display:flex;align-items:center;gap:16px;padding:0 20px;
+  border-bottom:1px solid var(--line);background:var(--card)}
+.proj-name{font-size:13.5px;font-weight:800;max-width:280px;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
-.chip .use{font-size:10.5px;background:var(--ai-bg);color:var(--ai-bar);border-radius:99px;padding:1px 7px;font-weight:700}
-.chip:hover{border-color:var(--ai-bar);transform:translateY(-2px)}
-@keyframes chipIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
-.chip .ico.pulse::after{content:"";position:absolute;left:7px;top:7px;width:22px;height:22px;
-  border-radius:50%;border:2px solid var(--ai-bar);animation:pulse 2.2s ease-out infinite;opacity:0}
-@keyframes pulse{0%{transform:scale(.6);opacity:.75}100%{transform:scale(1.9);opacity:0}}
-
-/* ===== Tree canvas ===== */
-.tree-wrap{max-width:1560px;margin:16px auto 40px;padding:0 24px}
-.tree-scroll{background:var(--card);border:1px solid var(--line);border-radius:16px;
-  overflow:auto;box-shadow:var(--shadow);position:relative}
+.prog{display:flex;align-items:center;gap:10px;flex:1;max-width:320px}
+.prog-bar{flex:1;height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+.prog-bar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--ai-bar),var(--gold));transition:width .6s cubic-bezier(.2,.8,.3,1)}
+.prog-txt{font-size:12px;font-weight:700;color:var(--ink-2);min-width:46px;text-align:right}
+.tree-tools{margin-left:auto;display:flex;gap:5px;align-items:center}
+.tree-tools .icon-btn{font-size:13px;width:auto;padding:0 11px;font-weight:700;color:var(--ink-2)}
+.zoom-label{font-size:11.5px;color:var(--ink-2);min-width:38px;text-align:center}
+.tree-scroll{flex:1;overflow:auto;background:var(--bg);position:relative}
 .tree-canvas{position:relative;transform-origin:0 0;transition:transform .25s ease}
 .tree-canvas svg{position:absolute;inset:0;pointer-events:none;overflow:visible}
 
 .phase-head{position:absolute;width:216px;background:var(--card);border:1px solid var(--line);
-  border-radius:13px;padding:12px 13px;z-index:2;box-shadow:var(--shadow)}
-.phase-head.gated{opacity:.55;filter:grayscale(.55)}
-.phase-head .pname{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px}
-.phase-head .pgoal{font-size:11px;color:var(--ink-2);margin-top:5px;line-height:1.5}
-.phase-head .pexit{font-size:10.5px;margin-top:7px;background:var(--code-bg);color:var(--ai-pre);
-  border-radius:7px;padding:5px 8px;line-height:1.5}
-.phase-head .pstate{margin-top:8px;font-size:11px;font-weight:700;display:flex;
-  align-items:center;justify-content:space-between}
+  border-radius:13px;padding:11px 13px;z-index:2;box-shadow:var(--shadow);cursor:pointer;
+  transition:transform .18s,border-color .18s}
+.phase-head:hover{transform:translateY(-2px);border-color:var(--ai-bar)}
+.phase-head.gated{opacity:.5;filter:grayscale(.55)}
+.phase-head .pname{font-size:13px;font-weight:800;display:flex;align-items:center;gap:7px}
+.phase-head .pname .pno{font-size:10.5px;background:var(--ai-bar);color:#fff;border-radius:5px;padding:1px 7px}
+.phase-head .pstate{margin-top:9px;font-size:11px;font-weight:700;display:flex;
+  align-items:center;justify-content:space-between;color:var(--ink-2)}
 .phase-head .pbar{height:4px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:7px}
 .phase-head .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--ai-bar),var(--gold));
   border-radius:99px;transition:width .6s}
 
-.node{position:absolute;width:196px;min-height:74px;background:var(--card);border:1.5px solid var(--line);
+.node{position:absolute;width:196px;min-height:70px;background:var(--card);border:1.5px solid var(--line);
   border-radius:13px;padding:10px 12px;z-index:3;cursor:pointer;
   transform:scale(.86);transform-origin:center;transition:transform .22s cubic-bezier(.2,.8,.3,1),
-  box-shadow .22s,border-color .22s,filter .3s;user-select:none}
-.node:hover{transform:scale(1.04);z-index:6;box-shadow:var(--shadow)}
-.node.selected{transform:scale(1.1);z-index:7;border-color:var(--ai-bar)}
-.node.locked{filter:grayscale(1) opacity(.55);border-style:dashed}
-.node.locked:hover{filter:grayscale(.7) opacity(.8)}
-.node.done{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow),var(--shadow)}
+  box-shadow .22s,border-color .22s,filter .3s,opacity .3s;user-select:none;
+  filter:saturate(.15);opacity:.72}
+.node:hover{transform:scale(1.04);z-index:6;box-shadow:var(--shadow);opacity:.92}
+.node.selected{transform:scale(1.1);z-index:7;border-color:var(--ai-bar);opacity:1;filter:saturate(.3)}
+.node.locked{filter:grayscale(1) opacity(.45);border-style:dashed}
+.node.locked:hover{filter:grayscale(.8) opacity(.7)}
+.node.done{filter:none;opacity:1;border-color:var(--gold);
+  box-shadow:0 0 0 3px var(--glow),var(--shadow)}
 .node.done::after{content:"";position:absolute;inset:0;border-radius:13px;overflow:hidden;
   background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);
   background-size:220% 100%;animation:shine 3.2s ease-in-out infinite;pointer-events:none}
@@ -152,7 +130,30 @@ input,textarea{font-family:inherit;color:var(--ink)}
   display:flex;align-items:center;justify-content:center}
 .node .state-ic{font-size:11px}
 
-/* ===== Drawer ===== */
+/* ===== 素材视图 ===== */
+.assets-wrap{max-width:1100px;margin:0 auto;padding:44px 24px}
+.asset-meta{font-size:12px;color:var(--ink-2);margin-bottom:18px;font-weight:600}
+.asset-row{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);
+  border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-size:12px;
+  box-shadow:var(--shadow);animation:chipIn .5s cubic-bezier(.2,.8,.3,1) both;position:relative}
+.chip .ico{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:12px;background:var(--ai-bg)}
+.chip .note{color:var(--ink-2);font-size:11px;max-width:190px;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.chip .use{font-size:10.5px;background:var(--ai-bg);color:var(--ai-bar);border-radius:99px;padding:1px 7px;font-weight:700}
+.chip:hover{border-color:var(--ai-bar);transform:translateY(-2px)}
+@keyframes chipIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:none}}
+.chip .ico.pulse::after{content:"";position:absolute;left:8px;top:8px;width:22px;height:22px;
+  border-radius:50%;border:2px solid var(--ai-bar);animation:pulse 2.2s ease-out infinite;opacity:0}
+@keyframes pulse{0%{transform:scale(.6);opacity:.75}100%{transform:scale(1.9);opacity:0}}
+
+/* ===== 空状态 ===== */
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.empty .mark{font-size:40px;opacity:.35}
+.empty .btn{font-size:13px}
+
+/* ===== 抽屉 ===== */
 .drawer{position:fixed;top:0;right:0;bottom:0;width:420px;max-width:94vw;background:var(--card);
   border-left:1px solid var(--line);box-shadow:-12px 0 36px rgba(15,25,50,.16);
   transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.3,1);z-index:90;
@@ -160,7 +161,7 @@ input,textarea{font-family:inherit;color:var(--ink)}
 .drawer.open{transform:none}
 .drawer-head{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;
   align-items:flex-start;gap:10px}
-.drawer-head h2{font-size:16.5px;flex:1;line-height:1.45}
+.drawer-head h2{font-size:16px;flex:1;line-height:1.45}
 .drawer-close{width:30px;height:30px;border-radius:8px;background:var(--bg);font-size:15px;
   display:flex;align-items:center;justify-content:center;flex:0 0 auto}
 .drawer-close:hover{background:var(--line)}
@@ -206,101 +207,94 @@ input,textarea{font-family:inherit;color:var(--ink)}
   color:#fff;font-size:13px;border-radius:11px;padding:11px 20px;opacity:0;pointer-events:none;
   transition:.3s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.28)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-footer{text-align:center;font-size:11.5px;color:var(--ink-2);padding:6px 20px 34px}
 </style>
 </head>
 <body>
 
-<header class="hero">
-  <div class="hero-inner">
-    <h1>⚡ Vibe Skill Tree · AI 任务技能树</h1>
-    <p>项目 = 一棵技能树。AI 为主执行，人只做关键动作。未完成 = 灰，点亮 = 通关。点击节点查看任务与提示词，把拆分提示词交给 AI 自动生成你的树。</p>
-    <div class="legend">
-      <span><i class="dot ai"></i>蓝色 = AI 节点（复制提示词执行）</span>
-      <span><i class="dot hu"></i>黄色 = 人类节点（AI 替代不了）</span>
-      <span><i class="dot lk"></i>灰色 = 未解锁（前置未完成）</span>
-    </div>
+<nav class="topnav">
+  <div class="tabs">
+    <button class="tab active" data-view="gen" onclick="switchView('gen')">生成</button>
+    <button class="tab" data-view="tree" onclick="switchView('tree')">技能树</button>
+    <button class="tab" data-view="assets" onclick="switchView('assets')">素材</button>
   </div>
-</header>
+  <button class="icon-btn" onclick="toggleTheme()" title="深浅色">🌓</button>
+</nav>
 
-<div class="stats" id="stats"></div>
-
-<div class="toolbar">
-  <button class="btn primary" onclick="copyDepsPrompt()">🤖 复制「AI 拆树」提示词</button>
-  <button class="btn" onclick="copyContext()">📋 复制项目上下文</button>
-  <button class="btn" onclick="loadDemo()">🎮 载入示例（拾相）</button>
-  <button class="btn" onclick="resetProgress()">↺ 重置点亮进度</button>
-  <button class="btn ghost" onclick="toggleTheme()" title="切换深浅色">🌓</button>
-  <div class="zoom-group">
-    <button class="btn" onclick="zoomBy(-0.1)">－</button>
-    <span class="zoom-label" id="zoomLabel">86%</span>
-    <button class="btn" onclick="zoomBy(0.1)">＋</button>
-    <button class="btn" onclick="zoomFit()">适应</button>
-  </div>
-</div>
-
-<div class="panel-wrap">
-  <div class="panel">
-    <div class="panel-head">
-      <h2>📦 万能上下文块</h2>
-      <button class="btn" onclick="copyContext()">复制</button>
-    </div>
-    <div class="panel-body">
-      <div class="ctx-pre" id="ctxPre"></div>
-    </div>
-  </div>
-  <div class="panel">
-    <div class="panel-head">
-      <h2>🤖 让 AI 自动生成技能树</h2>
-      <span class="hint">引导式 · 三步</span>
-    </div>
-    <div class="panel-body">
-      <div class="steps">
-        <div class="step"><span class="no">1</span><div>点「复制 AI 拆树提示词」，连同你的<b>项目描述</b>一起贴给 AI（Claude Code / DSH / WorkBuddy 均可）</div></div>
-        <div class="step"><span class="no">2</span><div>AI 输出<b>技能树 JSON</b> —— 含阶段、节点、提示词、素材、依赖</div></div>
-        <div class="step"><span class="no">3</span><div>粘贴到下方 → 点「生成技能树」，树即点亮上线</div></div>
+<!-- ============ 视图 1 · 生成 ============ -->
+<section class="view active" id="view-gen">
+  <div class="wizard">
+    <div class="wstep">
+      <div class="wnum">1</div>
+      <div class="wbody">
+        <div class="wtitle">项目描述</div>
+        <textarea id="projDesc" placeholder="技术栈、预算、角色、约束……"></textarea>
       </div>
-      <textarea class="json-area" id="jsonIn" placeholder='粘贴 AI 输出的 JSON（形如 {"project":"...","phases":[...]}）'></textarea>
-      <button class="btn primary" style="margin-top:9px" onclick="importTree()">🚀 生成技能树</button>
+    </div>
+    <div class="wstep">
+      <div class="wnum">2</div>
+      <div class="wbody">
+        <div class="wtitle">交给 AI 拆解</div>
+        <button class="btn primary big" onclick="copyDepsPrompt()">复制拆树提示词</button>
+      </div>
+    </div>
+    <div class="wstep">
+      <div class="wnum">3</div>
+      <div class="wbody">
+        <div class="wtitle">粘贴 JSON，生成技能树</div>
+        <textarea class="json" id="jsonIn" placeholder='{"project":"...","phases":[...]}'></textarea>
+        <div style="margin-top:12px"><button class="btn primary big" onclick="importTree()">生成技能树</button></div>
+      </div>
+    </div>
+    <div class="wfoot">
+      <button class="linkish" onclick="loadDemo()">载入示例</button>
     </div>
   </div>
-</div>
+</section>
 
-<div class="assets-wrap">
-  <div class="panel">
-    <div class="panel-head">
-      <h2>📚 素材库注入 —— 给 AI 装备了什么</h2>
-      <span class="hint" id="assetHint"></span>
+<!-- ============ 视图 2 · 技能树 ============ -->
+<section class="view" id="view-tree">
+  <div class="tree-bar">
+    <span class="proj-name" id="projName"></span>
+    <div class="prog">
+      <div class="prog-bar"><i id="progFill"></i></div>
+      <span class="prog-txt" id="progTxt">0 / 0</span>
     </div>
-    <div class="panel-body">
-      <div class="asset-row" id="assetRow"></div>
+    <div class="tree-tools">
+      <button class="icon-btn" onclick="resetProgress()" title="重置进度">↺</button>
+      <button class="icon-btn" onclick="zoomBy(-0.1)">－</button>
+      <span class="zoom-label" id="zoomLabel">86%</span>
+      <button class="icon-btn" onclick="zoomBy(0.1)">＋</button>
+      <button class="icon-btn" onclick="zoomFit()">适应</button>
     </div>
   </div>
-</div>
-
-<div class="tree-wrap">
   <div class="tree-scroll" id="treeScroll">
     <div class="tree-canvas" id="canvas">
       <svg id="edges"></svg>
     </div>
   </div>
-</div>
+</section>
+
+<!-- ============ 视图 3 · 素材 ============ -->
+<section class="view" id="view-assets">
+  <div class="assets-wrap">
+    <div class="asset-meta" id="assetMeta"></div>
+    <div class="asset-row" id="assetRow"></div>
+  </div>
+</section>
 
 <aside class="drawer" id="drawer">
   <div class="drawer-head">
-    <h2 id="dTitle">节点详情</h2>
+    <h2 id="dTitle"></h2>
     <button class="drawer-close" onclick="closeDrawer()">✕</button>
   </div>
   <div class="drawer-body" id="dBody"></div>
-  <div class="drawer-foot">
+  <div class="drawer-foot" id="dFoot">
     <button class="btn primary" id="dToggle" onclick="toggleCurrentDone()">点亮节点</button>
-    <button class="btn" onclick="copyCurrentPrompt()">复制提示词</button>
+    <button class="btn" id="dCopy" onclick="copyCurrentPrompt()">复制提示词</button>
   </div>
 </aside>
 
 <div class="toast" id="toast"></div>
-
-<footer>Vibe Skill Tree · 配套 <b>vibe-coding-playbook</b> ｜ 单文件零依赖 · 数据存 localStorage ｜ 2026-11-30</footer>
 
 <script>
 /* ================= 数据 ================= */
@@ -438,10 +432,12 @@ const DEMO = {
 /* ================= 状态 ================= */
 const LS_KEY = "vibe-skill-tree-v1";
 let data = null;
-let progress = {};           // id -> true
-let checks = {};             // id -> {idx:true}
+let progress = {};
+let checks = {};
 let selectedId = null;
+let selectedPhase = null;
 let zoom = 0.86;
+let genTouched = false;
 
 function loadState(){
   try{
@@ -451,7 +447,6 @@ function loadState(){
       data = s.data || null; progress = s.progress || {}; checks = s.checks || {};
     }
   }catch(e){ /* ignore */ }
-  if(!data) { data = deepClone(DEMO); progress = { "m0-1":true, "m0-2":true, "m0-3":true }; }
 }
 function saveState(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify({data, progress, checks})); }catch(e){}
@@ -479,7 +474,7 @@ function fallbackCopy(text, done){
 }
 function allNodes(){
   const out = [];
-  (data.phases||[]).forEach(p => (p.nodes||[]).forEach(n => out.push({node:n, phase:p})));
+  ((data&&data.phases)||[]).forEach(p => (p.nodes||[]).forEach(n => out.push({node:n, phase:p})));
   return out;
 }
 function nodeById(id){ return allNodes().find(x => x.node.id === id); }
@@ -497,57 +492,49 @@ function phaseUnlocked(pi){
   return prev.every(n => isDone(n.id));
 }
 
-/* ================= 渲染：统计 ================= */
-function renderStats(){
+/* ================= 视图切换 ================= */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  const v = document.getElementById("view-"+name);
+  if(v) v.classList.add("active");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===name));
+  if(name==="tree"){ setTimeout(zoomFit, 60); }
+  if(name==="gen" && data && data.context && !genTouched){
+    document.getElementById("projDesc").value = data.context;
+  }
+}
+
+/* ================= 渲染：进度 ================= */
+function renderProg(){
   const nodes = allNodes();
   const total = nodes.length;
   const doneN = nodes.filter(x => isDone(x.node.id)).length;
-  const aiN = nodes.filter(x => x.node.type === "ai").length;
-  const huN = total - aiN;
-  const assets = data.assets || [];
-  // 素材被引用次数
-  const used = new Set();
-  nodes.forEach(x => (x.node.assets||[]).forEach(a => used.add(a)));
-  const lockedN = nodes.filter(x => depState(x.node.id) === "locked").length;
   const pct = total ? Math.round(doneN/total*100) : 0;
-
-  document.getElementById("stats").innerHTML = `
-    <div class="stat"><div class="label">🔥 点亮进度</div>
-      <div class="value">${doneN}<small> / ${total}</small></div>
-      <div class="bar"><i style="background:linear-gradient(90deg,#2f6fdb,#f0b429)" data-w="${pct}"></i></div></div>
-    <div class="stat"><div class="label">🤖 AI 节点（为主力输出）</div>
-      <div class="value" style="color:var(--ai-bar)">${aiN}<small> 个</small></div>
-      <div class="bar"><i style="background:var(--ai-bar)" data-w="${total?Math.round(aiN/total*100):0}"></i></div></div>
-    <div class="stat"><div class="label">🧑 人类节点（关键动作）</div>
-      <div class="value" style="color:var(--hu-bar)">${huN}<small> 个</small></div>
-      <div class="bar"><i style="background:var(--hu-bar)" data-w="${total?Math.round(huN/total*100):0}"></i></div></div>
-    <div class="stat"><div class="label">📚 素材库注入</div>
-      <div class="value">${assets.length}<small> 项</small></div>
-      <div class="bar"><i style="background:#8b5cf6" data-w="${assets.length?Math.round(used.size/assets.length*100):0}"></i></div></div>
-    <div class="stat"><div class="label">🔒 待解锁</div>
-      <div class="value">${lockedN}<small> 个</small></div>
-      <div class="bar"><i style="background:var(--lock)" data-w="${total?Math.round(lockedN/total*100):0}"></i></div></div>`;
-  requestAnimationFrame(()=>{
-    document.querySelectorAll("#stats .bar i").forEach(el => el.style.width = el.dataset.w + "%");
-  });
+  const fill = document.getElementById("progFill");
+  const txt = document.getElementById("progTxt");
+  if(fill) fill.style.width = pct + "%";
+  if(txt) txt.textContent = doneN + " / " + total;
+  const pn = document.getElementById("projName");
+  if(pn) pn.textContent = data ? data.project : "";
 }
 
-/* ================= 渲染：素材库 ================= */
+/* ================= 渲染：素材 ================= */
 const KIND_ICON = {"文档":"📄","数据":"📊","工具":"🔧","素材":"🎨","其他":"📦"};
 function renderAssets(){
-  const rows = document.getElementById("assetRow");
+  const row = document.getElementById("assetRow");
+  const meta = document.getElementById("assetMeta");
+  if(!data){ row.innerHTML = ""; meta.textContent = ""; return; }
   const nodes = allNodes();
   const useCount = {};
   nodes.forEach(x => (x.node.assets||[]).forEach(a => useCount[a] = (useCount[a]||0)+1));
-  rows.innerHTML = (data.assets||[]).map((a,i) => `
+  row.innerHTML = (data.assets||[]).map((a,i) => `
     <div class="chip" style="animation-delay:${i*60}ms" title="${a.note||""}">
       <span class="ico ${i%3===0?"pulse":""}">${KIND_ICON[a.kind]||KIND_ICON["其他"]}</span>
       <b>${a.name}</b>
       <span class="note">${a.note||""}</span>
       <span class="use">×${useCount[a.name]||0}</span>
     </div>`).join("");
-  document.getElementById("assetHint").textContent =
-    `共 ${(data.assets||[]).length} 项 · 被节点引用 ${Object.keys(useCount).length} 项`;
+  meta.textContent = `${(data.assets||[]).length} 项 · ${Object.keys(useCount).length} 项被引用`;
 }
 
 /* ================= 渲染：技能树 ================= */
@@ -564,6 +551,13 @@ function computeLayout(){
 }
 function renderTree(){
   const canvas = document.getElementById("canvas");
+  if(!data){
+    canvas.style.width = "100%"; canvas.style.height = "100%";
+    canvas.innerHTML = `<svg id="edges"></svg><div class="empty" style="position:absolute;inset:0">
+      <div class="mark">🌲</div>
+      <button class="btn primary" onclick="switchView('gen')">生成技能树</button></div>`;
+    return;
+  }
   const pos = computeLayout();
   const maxP = (data.phases||[]).length;
   const maxN = Math.max(1, ...(data.phases||[]).map(p => (p.nodes||[]).length));
@@ -572,21 +566,19 @@ function renderTree(){
   canvas.style.width = W + "px";
   canvas.style.height = H + "px";
 
-  // 阶段头 + 节点
   let html = `<svg id="edges" width="${W}" height="${H}"></svg>`;
   (data.phases||[]).forEach((p, pi) => {
     const unlocked = phaseUnlocked(pi);
     const nodes = p.nodes || [];
     const doneC = nodes.filter(n => isDone(n.id)).length;
     const pct = nodes.length ? Math.round(doneC / nodes.length * 100) : 0;
-    const stateTxt = !unlocked ? "🔒 需完成上一阶段" : (doneC === nodes.length ? "✅ 阶段通关" : "▶ 进行中");
+    const stateTxt = !unlocked ? "🔒" : (doneC === nodes.length ? "✅" : "▶");
     html += `
-      <div class="phase-head ${unlocked?"":"gated"}" style="left:${PAD + pi*(PHASE_W+GAP_X)}px;top:${PAD}px;width:${PHASE_W}px">
-        <div class="pname"><span style="font-size:11px;background:var(--ai-bar);color:#fff;border-radius:5px;padding:1px 7px">${pi+1}</span>${p.name}</div>
-        <div class="pgoal">${p.goal||""}</div>
-        <div class="pexit">${p.exit||""}</div>
+      <div class="phase-head ${unlocked?"":"gated"}" style="left:${PAD + pi*(PHASE_W+GAP_X)}px;top:${PAD}px;width:${PHASE_W}px"
+           onclick="selectPhase(${pi})">
+        <div class="pname"><span class="pno">${pi+1}</span>${esc(p.name)}</div>
         <div class="pbar"><i style="width:${pct}%"></i></div>
-        <div class="pstate"><span>${stateTxt}</span><span style="color:var(--ink-2)">${doneC}/${nodes.length}</span></div>
+        <div class="pstate"><span>${stateTxt}</span><span>${doneC}/${nodes.length}</span></div>
       </div>`;
     nodes.forEach(n => {
       const st = depState(n.id);
@@ -642,13 +634,41 @@ function drawEdges(pos){
 }
 
 /* ================= 抽屉 ================= */
+function showFoot(show){
+  document.getElementById("dFoot").style.display = show ? "flex" : "none";
+}
+function selectPhase(pi){
+  if(!data) return;
+  selectedPhase = pi; selectedId = null;
+  renderTree();
+  const p = data.phases[pi];
+  const nodes = p.nodes || [];
+  const doneC = nodes.filter(n => isDone(n.id)).length;
+  document.getElementById("dTitle").innerHTML =
+    `<span class="tag ai" style="margin-right:8px">阶段 ${pi+1}</span>${esc(p.name)}`;
+  document.getElementById("dBody").innerHTML = `
+    <div class="d-sec">
+      <div class="d-label">目标</div>
+      <div class="d-desc">${esc(p.goal||"—")}</div>
+    </div>
+    <div class="d-sec">
+      <div class="d-label">出口标准</div>
+      <div class="d-desc">${esc(p.exit||"—")}</div>
+    </div>
+    <div class="d-sec">
+      <div class="d-label">进度</div>
+      <div class="d-desc">${doneC} / ${nodes.length}</div>
+    </div>`;
+  showFoot(false);
+  document.getElementById("drawer").classList.add("open");
+}
 function selectNode(id){
-  selectedId = id;
+  if(!data) return;
+  selectedId = id; selectedPhase = null;
   renderTree();
   const x = nodeById(id);
   if(!x) return;
   const {node, phase} = x;
-  const st = depState(id);
   document.getElementById("dTitle").innerHTML =
     `<span class="tag ${node.type==="human"?"hu":"ai"}" style="margin-right:8px">${node.type==="human"?"人类":"AI"}</span>${esc(node.title)}`;
   const assetHtml = (node.assets||[]).map(a => {
@@ -669,7 +689,7 @@ function selectNode(id){
 
   const promptSec = node.prompt ? `
     <div class="d-sec">
-      <div class="d-label">AI 提示词（贴上下文块后直接用）</div>
+      <div class="d-label">AI 提示词</div>
       <div class="prompt-box"><button class="copy-btn" onclick="copyCurrentPrompt()">复制</button>
       <pre>${esc(node.prompt)}</pre></div>
     </div>` : `
@@ -684,12 +704,12 @@ function selectNode(id){
       <div class="d-desc">${esc(node.desc||"")}</div>
     </div>
     <div class="d-sec">
-      <div class="d-label">素材注入（给 AI 加的装备）</div>
+      <div class="d-label">素材注入</div>
       <div class="d-assets">${assetHtml}</div>
     </div>
     ${promptSec}
     <div class="d-sec">
-      <div class="d-label">DoD 验收清单 ${node.prompt?"（全部勾完再点亮）":""}</div>
+      <div class="d-label">DoD 验收清单</div>
       ${checksHtml || `<span style="font-size:12px;color:var(--ink-2)">无</span>`}
     </div>
     <div class="d-sec">
@@ -697,12 +717,13 @@ function selectNode(id){
       <div class="deps">${depHtml}</div>
     </div>`;
   document.getElementById("dToggle").textContent = isDone(id) ? "取消点亮" : "⭐ 点亮节点";
+  showFoot(true);
   document.getElementById("drawer").classList.add("open");
 }
 function closeDrawer(){
   document.getElementById("drawer").classList.remove("open");
-  selectedId = null;
-  renderTree();
+  selectedId = null; selectedPhase = null;
+  if(data) renderTree();
 }
 function toggleCheck(id, idx, el){
   if(!checks[id]) checks[id] = {};
@@ -716,12 +737,11 @@ function toggleCurrentDone(){
   const id = selectedId;
   const x = nodeById(id); if(!x) return;
   if(isDone(id)){
-    progress[id] = false; delete progress[id];
+    delete progress[id];
     toast("已取消点亮（下游节点将自动锁定）");
     saveState(); refreshAll(); selectNode(id);
     return;
   }
-  // 依赖门禁
   const deps = x.node.deps || [];
   const missing = deps.filter(d => !isDone(d));
   if(missing.length){
@@ -729,7 +749,6 @@ function toggleCurrentDone(){
     toast("前置未完成：" + names);
     return;
   }
-  // DoD 提醒
   const cl = x.node.checklist || [];
   const doneCl = cl.filter((_, i) => (checks[id]||{})[i]).length;
   if(cl.length && doneCl < cl.length){
@@ -739,7 +758,6 @@ function toggleCurrentDone(){
   saveState(); refreshAll();
   const el = document.getElementById("node-" + cssId(id));
   if(el){ el.classList.add("just-done"); setTimeout(()=>el.classList.remove("just-done"), 600); }
-  // 解锁提示
   const unlocked = allNodes().filter(({node}) =>
     !isDone(node.id) && (node.deps||[]).includes(id) &&
     (node.deps||[]).every(d => isDone(d) || d === id)).map(x => x.node.title);
@@ -754,11 +772,9 @@ function copyCurrentPrompt(){
   copyText(ctx + x.node.prompt, "已复制（含项目上下文）");
 }
 
-/* ================= 上下文 / 拆树提示词 ================= */
-function copyContext(){
-  copyText(data.context || "（未设置项目上下文）", "项目上下文已复制");
-}
+/* ================= 拆树 / 导入 ================= */
 function copyDepsPrompt(){
+  const desc = (document.getElementById("projDesc").value || "").trim();
   const schema = `{
   "project": "项目名",
   "context": "项目上下文（技术栈/预算/角色/约束，AI 会话先贴它）",
@@ -794,9 +810,9 @@ ${schema}
 7. AI 节点占比应 ≥60%，体现「AI 为主执行，人做关键动作」。
 
 【我的项目】
-（请替换为你的项目描述）
+${desc || "（请替换为你的项目描述）"}
 `;
-  copyText(prompt, "AI 拆树提示词已复制（记得附上项目描述）");
+  copyText(prompt, "拆树提示词已复制");
 }
 function importTree(){
   const raw = document.getElementById("jsonIn").value.trim();
@@ -806,7 +822,6 @@ function importTree(){
   if(!obj.phases || !Array.isArray(obj.phases) || !obj.phases.length){
     toast("缺少 phases 数组"); return;
   }
-  // 校验节点 id 唯一
   const ids = new Set();
   for(const p of obj.phases){
     for(const n of (p.nodes||[])){
@@ -817,7 +832,7 @@ function importTree(){
   }
   data = {
     project: obj.project || "未命名项目",
-    context: obj.context || "",
+    context: obj.context || (document.getElementById("projDesc").value || ""),
     assets: obj.assets || [],
     phases: obj.phases.map((p, i) => ({
       id: p.id || "p"+(i+1), name: p.name || ("阶段 "+(i+1)),
@@ -832,20 +847,25 @@ function importTree(){
     }))
   };
   progress = {}; checks = {};
-  saveState(); refreshAll(); zoomFit();
-  toast("🚀 技能树已生成：" + data.project);
+  saveState(); refreshAll();
+  switchView("tree");
+  toast("技能树已生成：" + data.project);
 }
 
 /* ================= 缩放 / 主题 / 其他 ================= */
 function applyZoom(){
-  document.getElementById("canvas").style.transform = `scale(${zoom})`;
-  document.getElementById("zoomLabel").textContent = Math.round(zoom*100) + "%";
+  const c = document.getElementById("canvas");
+  if(c) c.style.transform = `scale(${zoom})`;
+  const zl = document.getElementById("zoomLabel");
+  if(zl) zl.textContent = Math.round(zoom*100) + "%";
 }
 function zoomBy(d){ zoom = Math.min(1.35, Math.max(0.45, +(zoom+d).toFixed(2))); applyZoom(); }
 function zoomFit(){
   const wrap = document.getElementById("treeScroll");
   const canvas = document.getElementById("canvas");
+  if(!wrap || !canvas || !data) return;
   const w = parseFloat(canvas.style.width) || canvas.offsetWidth;
+  if(!w) return;
   zoom = Math.min(1, Math.max(0.45, (wrap.clientWidth - 8) / w));
   applyZoom(); wrap.scrollLeft = 0;
 }
@@ -857,22 +877,24 @@ function toggleTheme(){
   try{ localStorage.setItem(LS_KEY + "-theme", next); }catch(e){}
 }
 function loadDemo(){
-  if(!confirm("载入「拾相」示例将覆盖当前树（点亮进度会重置），继续？")) return;
+  if(data && !confirm("载入示例将覆盖当前树，继续？")) return;
   data = deepClone(DEMO);
   progress = { "m0-1":true, "m0-2":true, "m0-3":true };
   checks = {};
-  saveState(); refreshAll(); zoomFit();
-  toast("已载入示例：拾相 · 个人开发执行图鉴");
+  genTouched = true;
+  saveState(); refreshAll();
+  switchView("tree");
+  toast("已载入示例");
 }
 function resetProgress(){
+  if(!data) return;
   if(!confirm("清空所有点亮进度与勾选记录？")) return;
   progress = {}; checks = {};
   saveState(); refreshAll();
   toast("进度已重置");
 }
 function refreshAll(){
-  renderStats(); renderAssets(); renderTree(); applyZoom();
-  document.getElementById("ctxPre").textContent = data.context || "（未设置）";
+  renderProg(); renderTree(); renderAssets(); applyZoom();
 }
 
 /* ================= 启动 ================= */
@@ -881,9 +903,11 @@ try{
   const th = localStorage.getItem(LS_KEY + "-theme");
   if(th) document.documentElement.setAttribute("data-theme", th);
 }catch(e){}
+document.getElementById("projDesc").addEventListener("input", ()=>{ genTouched = true; });
+document.addEventListener("keydown", e => { if(e.key === "Escape") closeDrawer(); });
 refreshAll();
-setTimeout(zoomFit, 60);
-window.addEventListener("resize", ()=>{ /* 保持缩放，不自动打扰 */ });
+switchView(data ? "tree" : "gen");
+setTimeout(zoomFit, 80);
 </script>
 </body>
 </html>

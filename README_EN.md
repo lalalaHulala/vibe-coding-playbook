@@ -71,15 +71,15 @@ No installation required. Everything is static.
 
 ## 🎨 PM Dashboard Preview
 
-`templates/pm-dashboard.html` — the flagship deliverable. A **game skill-tree** AI task board, zero-dependency single file:
+`templates/pm-dashboard.html` — the flagship deliverable. A **game skill-tree** AI task board, zero-dependency single file. Three views, one job each:
 
-| Module | Features |
-|--------|----------|
-| 🎮 Skill Tree | nodes = tasks, edges = deps; incomplete gray, done lit gold; compact by default, click opens right drawer |
-| 🤖 AI-first | AI nodes (blue) with copyable prompts, human nodes (yellow) for key actions only; AI output share stats |
-| 📚 Asset Injection | animated view of asset libraries fed to AI (context/templates/data), per-node asset badges |
-| 🚦 Process Gates | dependency lock + phase lock + DoD lock — no skipping steps |
-| 🤖 AI Tree Gen | built-in decomposition prompt (JSON schema) — let AI generate the whole tree |
+| View | Role |
+|------|------|
+| **Generate** | 3-step wizard: project description → copy tree-decomposition prompt (AI generates) → paste JSON to launch |
+| **Skill Tree** | nodes = tasks, edges = deps; incomplete gray & compact, done lit gold; click opens right drawer |
+| **Assets** | asset-injection animations (use counts + pulses) — see what gear the AI was given |
+
+Process gates (dependency / phase / DoD locks) are hard-wired into the tree — no skipping steps.
 
 ---
 
