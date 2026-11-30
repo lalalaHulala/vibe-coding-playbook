@@ -182,8 +182,8 @@ Phase 0 一句话 PRD（输入→输出）→ Phase 1 CLI 骨架+参数解析
 1. ☐ 一页 PRD（做什么/不做什么/验收标准）→ [模板](../templates/PRD-template.md)
 2. ☐ 复制 [AGENTS.md](../templates/AGENTS.md) 到项目根目录
 3. ☐ 选定 AI 工具组合（参考 [01 · 选型](01-ai-selection.md)）
-4. ☐ 建 pm-dashboard.html 看板，填 Phase 0-7 里程碑
-5. ☐ 风险矩阵先填 3 个最怕的
+4. ☐ 用「AI 拆树」提示词生成 pm-dashboard.html 技能树（阶段出口标准写进阶段卡）
+5. ☐ 最怕的 3 件事写进 PRD 的风险应对（技能树阶段出口标准量化它们）
 6. ☐ 素材站收进书签（对应类型）
 7. ☐ 范围冻结清单写进 PRD
 

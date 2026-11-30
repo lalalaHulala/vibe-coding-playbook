@@ -17,7 +17,7 @@ description: Vibe Coding 项目管理方法论助手。当用户要做任务拆�
 ## 工作流
 
 ### 初始化项目
-生成骨架：AGENTS.md（行为规范）+ docs/prd.md（范围冻结）+ docs/progress.md + docs/decisions.md。推荐配套 `templates/pm-dashboard.html` 单文件看板（看板/甘特/里程碑/风险矩阵）。
+生成骨架：AGENTS.md（行为规范）+ docs/prd.md（范围冻结）+ docs/progress.md + docs/decisions.md。推荐配套 `templates/pm-dashboard.html` 单文件技能树看板（节点点亮/三层流程门禁/素材注入/可让 AI 拆树生成）。
 
 ### 任务拆解（用户给出功能时）
 输出切片清单表格 + 文本依赖图。粒度参考："实现注册接口含邮箱验证" ✅ / "实现认证系统" ❌ / "第 10 行加 import" ❌。

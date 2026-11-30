@@ -71,15 +71,15 @@ No installation required. Everything is static.
 
 ## 🎨 PM Dashboard Preview
 
-`templates/pm-dashboard.html` — the flagship deliverable. A **zero-dependency single-file** board:
+`templates/pm-dashboard.html` — the flagship deliverable. A **game skill-tree** AI task board, zero-dependency single file:
 
-| View | Features |
-|------|----------|
-| 📌 Kanban | drag & drop, CRUD tasks, localStorage persistence |
-| 📊 Gantt | SVG timeline, today line, phase coloring |
-| 🚩 Milestones | phase gate tracking |
-| ⚠️ Risk Matrix | probability × impact quadrants |
-| 📈 Stats | progress donut, distribution, burn-down |
+| Module | Features |
+|--------|----------|
+| 🎮 Skill Tree | nodes = tasks, edges = deps; incomplete gray, done lit gold; compact by default, click opens right drawer |
+| 🤖 AI-first | AI nodes (blue) with copyable prompts, human nodes (yellow) for key actions only; AI output share stats |
+| 📚 Asset Injection | animated view of asset libraries fed to AI (context/templates/data), per-node asset badges |
+| 🚦 Process Gates | dependency lock + phase lock + DoD lock — no skipping steps |
+| 🤖 AI Tree Gen | built-in decomposition prompt (JSON schema) — let AI generate the whole tree |
 
 ---
 
