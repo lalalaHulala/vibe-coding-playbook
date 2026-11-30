@@ -65,7 +65,7 @@ a{color:inherit;text-decoration:none}
   align-items:center;gap:5px}
 
 /* 迷你热力图 */
-.heat{display:grid;grid-template-columns:52px repeat(5,1fr);gap:4px;position:relative;overflow:hidden}
+.heat{display:grid;grid-template-columns:52px repeat(7,1fr);gap:4px;position:relative;overflow:hidden}
 .heat .hcol{font-size:9px;font-weight:800;color:var(--ink-2);text-align:center;line-height:1.25;padding-bottom:2px}
 .heat .hrow{font-size:9.5px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;white-space:nowrap}
 .heat .cell{height:21px;border-radius:5px;background:var(--ai-bar);position:relative}
@@ -159,7 +159,10 @@ a{color:inherit;text-decoration:none}
 .rcard:hover{transform:translateY(-2px);border-color:var(--ai-bar)}
 .rcard.main{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow),var(--shadow)}
 .rcard.main:hover{border-color:var(--gold)}
-.rcard .rrole{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--ink-2)}
+.rcard .rrole{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.rinuse{font-size:9.5px;font-weight:800;letter-spacing:.02em;color:var(--ai-bar);background:var(--ai-bg);
+  border-radius:99px;padding:2px 8px}
+.rinuse.sm{padding:1px 5px;margin-left:4px;font-size:8.5px}
 .rcard .rname{font-size:21px;font-weight:800;margin:2px 0 0;display:flex;align-items:baseline;gap:10px}
 .rcard.main .rname{color:var(--gold)}
 .rcard .rscore{font-size:34px;font-weight:800;line-height:1;color:var(--ink);letter-spacing:-.02em}
@@ -317,7 +320,7 @@ a{color:inherit;text-decoration:none}
 <section class="view active" id="view-home">
   <div class="console">
     <div class="mod" onclick="switchView('ai')">
-      <div class="mod-head"><h2>AI 选型</h2><span class="mod-metric">5 工具 × 7 维度评分</span></div>
+      <div class="mod-head"><h2>AI 选型</h2><span class="mod-metric">7 工具 × 7 维度评分</span></div>
       <div class="mod-body"><div class="heat" id="homeHeat"></div></div>
       <div class="mod-foot">进入选型评分 →</div>
     </div>
@@ -447,34 +450,35 @@ a{color:inherit;text-decoration:none}
 
 <script>
 /* ================= 数据 ================= */
-const TOOLS5 = ["Claude Code","Cursor","Codex","Gemini CLI","Copilot"];
-const TOOL_SHORT = ["Claude","Cursor","Codex","Gemini","Copilot"];
+/* 工具列顺序与下方 TOOLS 一致：Claude Code / Cursor / Codex / Gemini CLI / Copilot / WorkBuddy / DSH */
+const TOOLS5 = ["Claude Code","Cursor","Codex","Gemini CLI","Copilot","WorkBuddy","DSH"];
+const TOOL_SHORT = ["Claude","Cursor","Codex","Gemini","Copilot","Buddy","DSH"];
 
 const AI_TYPES = [
   { id:"web", name:"Web 应用", main:"Cursor", sub:"Claude Code",
     why:"前端迭代快、要实时预览，IDE 体验关键",
-    scores:[85,95,65,60,70] },
+    scores:[85,95,65,60,70,82,68] },
   { id:"mobile", name:"移动应用", main:"Claude Code", sub:"Cursor",
     why:"构建链路长、多平台调试，终端大任务能力强",
-    scores:[95,80,70,60,65] },
+    scores:[95,80,70,60,65,80,72] },
   { id:"desktop", name:"桌面应用", main:"Cursor", sub:"Claude Code",
     why:"同 Web，打包配置复杂时切终端",
-    scores:[85,90,65,60,70] },
+    scores:[85,90,65,60,70,84,70] },
   { id:"game", name:"游戏", main:"Claude Code", sub:"Copilot",
     why:"引擎文件多、场景配置杂，大上下文更重要",
-    scores:[92,78,65,62,72] },
+    scores:[92,78,65,62,72,74,70] },
   { id:"data", name:"数据工具", main:"Gemini CLI", sub:"Claude Code",
     why:"批量处理、大文件分析，免费额度友好",
-    scores:[85,68,70,92,60] },
+    scores:[85,68,70,92,60,86,82] },
   { id:"mini", name:"小程序", main:"Cursor", sub:"Claude Code",
     why:"迭代快、要贴 IDE 调试器",
-    scores:[84,92,64,60,70] },
+    scores:[84,92,64,60,70,94,68] },
   { id:"api", name:"API / 后端", main:"Claude Code", sub:"Codex",
     why:"接口设计与重构是长任务",
-    scores:[94,76,78,62,68] },
+    scores:[94,76,78,62,68,82,80] },
   { id:"doc", name:"文档 / 落地页", main:"Copilot", sub:"Cursor",
     why:"轻量任务，随主力工具顺带做",
-    scores:[68,70,62,65,88] }
+    scores:[68,70,62,65,88,92,64] }
 ];
 
 const DIMS = [
@@ -502,7 +506,13 @@ const TOOLS = [
     strength:"免费额度大，数据批处理友好" },
   { id:"copilot", name:"Copilot", short:"Copilot",
     scores:{onboard:90, long:66, quality:72, cost:76, eco:86, ide:88, cn:70},
-    strength:"补全顺手，轻量任务零负担" }
+    strength:"补全顺手，轻量任务零负担" },
+  { id:"workbuddy", name:"WorkBuddy", short:"Buddy",
+    scores:{onboard:88, long:88, quality:82, cost:70, eco:90, ide:78, cn:94},
+    strength:"Skill/插件/云服务一体，中文与多端任务强" },
+  { id:"dsh", name:"DSH", short:"DSH",
+    scores:{onboard:74, long:82, quality:80, cost:86, eco:64, ide:60, cn:92},
+    strength:"终端智能体，AGENTS.md 单一事实源原生" }
 ];
 
 const SIT = {
@@ -917,8 +927,10 @@ function computePlan(){
   const w = computeWeights();
   const ws = DIMS.reduce((a,d)=>a+w[d.id], 0);
   const ranked = TOOLS.map(t=>{
-    const total = Math.round(DIMS.reduce((a,d)=>a + t.scores[d.id]*w[d.id], 0) / ws);
-    return Object.assign({}, t, { total });
+    const base = Math.round(DIMS.reduce((a,d)=>a + t.scores[d.id]*w[d.id], 0) / ws);
+    // 主力工具在用 = 零切换成本/已验证工作流，综合分给延续加成
+    const inUse = sit.host && t.id === sit.host;
+    return Object.assign({}, t, { total: Math.min(100, base + (inUse ? 4 : 0)), base, inUse });
   }).sort((a,b)=>b.total - a.total);
   const main = ranked[0];
   const weak = DIMS.reduce((m,d)=> main.scores[d.id] < main.scores[m.id] ? d : m, DIMS[0]);
@@ -965,11 +977,11 @@ function renderPlan(){
     const rankTxt = role === "主力" ? "综合排行 ↗" : "综合排行 ↗";
     return `
     <div class="rcard ${isMain?"main":""}" onclick="openRank('overall')">
-      <div class="rrole">${role}</div>
+      <div class="rrole">${role}${t.inUse?`<span class="rinuse">⚡ 在用</span>`:""}</div>
       <div class="rrank">${rankTxt}</div>
       <div class="rname">${esc(t.name)}<span class="rscore">${t.total}</span></div>
       <div class="fitbar"><i data-w="${t.total}"></i></div>
-      <div class="rwhy">${esc(t.strength)}${isMain?` · 短板「${esc(p.weak.name)}」由${esc(p.sub.short)}补`:""}</div>
+      <div class="rwhy">${esc(t.strength)}${isMain?` · 短板「${esc(p.weak.name)}」由${esc(p.sub.short)}补`:""}${t.inUse?" · 延续加成 +4":""}</div>
     </div>`;
   };
   document.getElementById("planRow").innerHTML =
@@ -1010,12 +1022,13 @@ function openRank(dimId){
   if(dimId === "overall"){
     title = "综合排行"; icon = "🏆";
     const top = DIMS.map(d=>({ d, w:p.w[d.id] })).sort((a,b)=>b.w-a.w).slice(0,4);
-    desc = "按你的情况加权：" + top.map(x=>`${x.d.name} ${Math.round(x.w/p.ws*100)}%`).join(" · ");
-    rows = p.ranked.map(t=>({ name:t.name, short:t.short, val:t.total, id:t.id }));
+    desc = "按你的情况加权：" + top.map(x=>`${x.d.name} ${Math.round(x.w/p.ws*100)}%`).join(" · ") +
+      (sit.host ? " · ⚡ 在用工具延续 +4" : "");
+    rows = p.ranked.map(t=>({ name:t.name, short:t.short, val:t.total, id:t.id, inUse:t.inUse }));
   }else{
     const d = DIMS.find(x=>x.id===dimId) || DIMS[0];
     title = d.name; icon = d.icon; desc = d.desc;
-    rows = TOOLS.map(t=>({ name:t.name, short:t.short, val:t.scores[d.id], id:t.id }))
+    rows = TOOLS.map(t=>({ name:t.name, short:t.short, val:t.scores[d.id], id:t.id, inUse: sit.host && t.id === sit.host }))
       .sort((a,b)=>b.val-a.val);
   }
 
@@ -1035,7 +1048,7 @@ function openRank(dimId){
         return `
         <div class="rank-row ${cls}" style="animation-delay:${i*55}ms">
           <div class="rk">${i+1}</div>
-          <div class="rn">${esc(r.short)}</div>
+          <div class="rn">${esc(r.short)}${r.inUse?`<span class="rinuse sm">⚡</span>`:""}</div>
           <div class="rb"><i data-w="${r.val}"></i></div>
           <div class="rv">${r.val}</div>
         </div>`;
