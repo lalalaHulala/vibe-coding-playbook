@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可视化台</title>
+<style>
+:root{
+  --bg:#f7f8fa; --ink:#1f2430; --ink-2:#5a6272;
+  --ai-bg:#eef4ff; --ai-bar:#2f6fdb; --ai-pre:#0d2a5c;
+  --hu-bg:#fff8e1; --hu-bar:#d9a514;
+  --line:#c9d2e0; --card:#ffffff; --code-bg:#f2f6ff;
+  --lock:#aab3c2; --gold:#f0b429; --glow:rgba(240,180,41,.45);
+  --ok:#2e9e63; --warn:#d97706;
+  --shadow:0 2px 6px rgba(20,30,60,.08),0 12px 28px rgba(20,30,60,.08);
+}
+[data-theme="dark"]{
+  --bg:#10141f; --ink:#e8ecf5; --ink-2:#9aa4b8;
+  --ai-bg:#152441; --ai-bar:#4d86e8; --ai-pre:#cfe0ff;
+  --hu-bg:#2d2612; --hu-bar:#d9a514;
+  --line:#2a3346; --card:#1a2130; --code-bg:#12203a;
+  --lock:#4a5468; --gold:#f0b429; --glow:rgba(240,180,41,.35);
+  --ok:#3cb371; --warn:#e8a13c;
+  --shadow:0 2px 6px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);line-height:1.6;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit;color:var(--ink)}
+a{color:inherit;text-decoration:none}
+
+/* ===== 顶栏 ===== */
+.topnav{height:54px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{padding:8px 18px;border-radius:10px;font-size:13px;font-weight:700;color:var(--ink-2);transition:.15s}
+.tab:hover{background:var(--code-bg);color:var(--ink)}
+.tab.active{background:var(--ai-bar);color:#fff}
+.icon-btn{width:34px;height:34px;border-radius:9px;font-size:15px;display:flex;
+  align-items:center;justify-content:center;transition:.15s}
+.icon-btn:hover{background:var(--code-bg)}
+
+/* ===== 视图 ===== */
+.view{display:none;height:calc(100vh - 54px);overflow:auto;animation:viewIn .28s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== 台 · 三模块 ===== */
+.console{max-width:1280px;margin:0 auto;padding:32px 24px 60px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px 22px;
+  cursor:pointer;box-shadow:var(--shadow);transition:transform .22s cubic-bezier(.2,.8,.3,1),border-color .22s;
+  animation:rise .55s cubic-bezier(.2,.8,.3,1) both;display:flex;flex-direction:column;min-height:340px}
+.mod:nth-child(2){animation-delay:.08s}.mod:nth-child(3){animation-delay:.16s}
+.mod:hover{transform:translateY(-4px);border-color:var(--ai-bar)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.mod-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:16px}
+.mod-head h2{font-size:16px;font-weight:800}
+.mod-metric{font-size:11.5px;font-weight:700;color:var(--ink-2);background:var(--code-bg);
+  border-radius:99px;padding:3px 11px}
+.mod-body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.mod-foot{margin-top:14px;font-size:12px;font-weight:700;color:var(--ai-bar);display:flex;
+  align-items:center;gap:5px}
+
+/* 迷你热力图 */
+.heat{display:grid;grid-template-columns:52px repeat(5,1fr);gap:4px;position:relative;overflow:hidden}
+.heat .hcol{font-size:9px;font-weight:800;color:var(--ink-2);text-align:center;line-height:1.25;padding-bottom:2px}
+.heat .hrow{font-size:9.5px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;white-space:nowrap}
+.heat .cell{height:21px;border-radius:5px;background:var(--ai-bar);position:relative}
+.heat::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);
+  background-size:240% 100%;animation:scan 4.5s linear infinite}
+@keyframes scan{0%{background-position:200% 0}100%{background-position:-80% 0}}
+
+/* 迷你循环 */
+.loop{position:relative;padding:8px 0}
+.loop-track{display:flex;align-items:center;justify-content:space-between;gap:4px;position:relative}
+.loop-node{flex:1;text-align:center;font-size:11.5px;font-weight:800;background:var(--code-bg);
+  border-radius:10px;padding:10px 4px;border:1.5px solid transparent;transition:.2s}
+.loop-node.gold{border-color:var(--gold);background:var(--hu-bg)}
+.loop-arrow{color:var(--lock);font-size:13px;font-weight:800}
+.loop-bar{height:3px;border-radius:99px;background:var(--line);margin:16px 4px 0;position:relative;overflow:hidden}
+.loop-bar i{position:absolute;top:0;left:0;height:100%;width:34%;border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--ai-bar),var(--gold),transparent);
+  animation:travel 3.2s cubic-bezier(.4,0,.4,1) infinite}
+@keyframes travel{0%{left:-36%}100%{left:102%}}
+.loop-gates{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.loop-gates span{font-size:10.5px;font-weight:800;background:var(--ai-bg);color:var(--ai-bar);
+  border-radius:99px;padding:4px 12px}
+
+/* 迷你素材星系 */
+.galaxy{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.bub{width:64px;height:64px;border-radius:50%;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;background:var(--ai-bg);font-size:17px;position:relative;transition:.2s}
+.bub small{font-size:9px;font-weight:800;color:var(--ai-bar);line-height:1.3}
+.bub:hover{transform:scale(1.12)}
+.bub.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;
+  border:2px solid var(--ai-bar);animation:pulse 2.4s ease-out infinite;opacity:0}
+@keyframes pulse{0%{transform:scale(.7);opacity:.7}100%{transform:scale(1.75);opacity:0}}
+
+/* ===== AI 选型视图 ===== */
+.ai-wrap{max-width:1100px;margin:0 auto;padding:36px 24px 60px}
+.sec-title{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--ink-2);margin-bottom:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.chip-btn{padding:9px 16px;border-radius:99px;font-size:12.5px;font-weight:700;
+  background:var(--card);border:1.5px solid var(--line);transition:.15s}
+.chip-btn:hover{border-color:var(--ai-bar);color:var(--ai-bar);transform:translateY(-1px)}
+.chip-btn.on{background:var(--ai-bar);color:#fff;border-color:transparent}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
+@media(max-width:760px){.result{grid-template-columns:1fr}}
+.rcard{border-radius:16px;padding:18px 20px;border:1.5px solid var(--line);background:var(--card);
+  animation:rise .4s cubic-bezier(.2,.8,.3,1) both}
+.rcard.main{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow),var(--shadow)}
+.rcard .rrole{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--ink-2)}
+.rcard .rname{font-size:22px;font-weight:800;margin:4px 0 2px}
+.rcard.main .rname{color:var(--gold)}
+.rcard .rwhy{font-size:12px;color:var(--ink-2);line-height:1.65}
+.fitbar{height:6px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden}
+.fitbar i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--ai-bar),var(--gold));transition:width .8s cubic-bezier(.2,.8,.3,1)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.brow{display:grid;grid-template-columns:88px 1fr 34px;gap:10px;align-items:center;font-size:11.5px}
+.brow .bname{font-weight:700;text-align:right;color:var(--ink-2)}
+.brow .btrack{height:8px;border-radius:99px;background:var(--code-bg);overflow:hidden}
+.brow .btrack i{display:block;height:100%;width:0;border-radius:99px;background:var(--ai-bar);
+  transition:width .7s cubic-bezier(.2,.8,.3,1)}
+.brow .bval{font-weight:800;font-size:11px;color:var(--ink-2)}
+.stages{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.stage-btn{padding:8px 13px;border-radius:10px;font-size:11.5px;font-weight:700;
+  background:var(--card);border:1.5px solid var(--line);transition:.15s;display:flex;gap:6px;align-items:center}
+.stage-btn:hover{border-color:var(--ai-bar)}
+.stage-btn.on{background:var(--ai-bar);color:#fff;border-color:transparent}
+.stage-detail{background:var(--code-bg);border-radius:13px;padding:15px 18px;font-size:13px;
+  animation:rise .35s ease both}
+.stage-detail b{color:var(--ai-bar)}
+
+/* ===== 项目管理视图 ===== */
+.pm-wrap{max-width:1100px;margin:0 auto;padding:36px 24px 60px;display:flex;flex-direction:column;gap:30px}
+.pm-block h3{font-size:14px;font-weight:800;margin-bottom:14px}
+.loop-big{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 22px;
+  box-shadow:var(--shadow)}
+.loop-big .loop-node{font-size:13px;padding:16px 8px;border-radius:12px}
+.pm-rows{display:flex;gap:10px;flex-wrap:wrap}
+.pr-chip{padding:11px 18px;border-radius:12px;font-size:12.5px;font-weight:800;background:var(--card);
+  border:1.5px solid var(--line);cursor:pointer;transition:.15s;display:flex;gap:8px;align-items:center}
+.pr-chip:hover{transform:translateY(-2px);border-color:var(--ai-bar)}
+.pr-chip.on{background:var(--ai-bar);color:#fff;border-color:transparent}
+.pr-detail{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.pr-detail{grid-template-columns:1fr}}
+.pr-detail .box{border-radius:13px;padding:15px 18px;font-size:12.5px;line-height:1.7;animation:rise .35s ease both}
+.pr-detail .ok{background:var(--ai-bg);color:var(--ai-pre)}
+.pr-detail .bad{background:var(--hu-bg);color:#7a5c04}
+[data-theme="dark"] .pr-detail .bad{color:#e8cf8f}
+.pr-detail .box b{display:block;font-size:10.5px;letter-spacing:.08em;margin-bottom:6px;opacity:.75}
+.gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.gate{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;
+  display:flex;gap:12px;align-items:center;transition:.18s}
+.gate:hover{border-color:var(--gold);transform:translateY(-2px)}
+.gate .gic{width:38px;height:38px;border-radius:11px;background:var(--hu-bg);display:flex;
+  align-items:center;justify-content:center;font-size:17px}
+.gate b{font-size:13px;display:block}
+.gate small{font-size:11px;color:var(--ink-2)}
+.phase-rail{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.ph{flex:0 0 auto;min-width:118px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:12px;padding:12px 13px;cursor:pointer;transition:.15s}
+.ph:hover{border-color:var(--ai-bar);transform:translateY(-2px)}
+.ph.on{border-color:var(--ai-bar);background:var(--ai-bg)}
+.ph .pn{font-size:10.5px;font-weight:800;color:var(--ai-bar)}
+.ph .pt{font-size:12px;font-weight:800;margin-top:3px;line-height:1.4}
+.ph-detail{background:var(--code-bg);border-radius:13px;padding:15px 18px;font-size:13px;animation:rise .35s ease both}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{padding:11px 22px;border-radius:11px;font-size:13px;font-weight:800;
+  background:var(--card);border:1.5px solid var(--line);transition:.15s;display:inline-flex;
+  align-items:center;gap:8px}
+.btn:hover{border-color:var(--ai-bar);color:var(--ai-bar);transform:translateY(-1px)}
+.btn.primary{background:var(--ai-bar);color:#fff;border-color:transparent}
+.btn.primary:hover{filter:brightness(1.1);color:#fff}
+
+/* ===== 素材视图 ===== */
+.asset-wrap{max-width:1180px;margin:0 auto;padding:32px 24px 60px}
+.asset-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+.search{flex:1;min-width:200px;max-width:320px;padding:10px 15px;border-radius:11px;
+  border:1.5px solid var(--line);background:var(--card);font-size:13px;outline:none;transition:border-color .15s}
+.search:focus{border-color:var(--ai-bar)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:12px}
+.site{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;
+  cursor:pointer;transition:.18s;animation:rise .45s cubic-bezier(.2,.8,.3,1) both;position:relative}
+.site:hover{transform:translateY(-3px);border-color:var(--ai-bar);box-shadow:var(--shadow)}
+.site .sname{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+.site .snote{font-size:11.5px;color:var(--ink-2);margin-top:6px;line-height:1.6}
+.site .sfoot{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.lic{font-size:9.5px;font-weight:800;border-radius:99px;padding:2.5px 9px}
+.lic.ok{background:rgba(46,158,99,.12);color:var(--ok)}
+.lic.warn{background:rgba(217,119,6,.13);color:var(--warn)}
+.suse{font-size:9.5px;font-weight:700;background:var(--code-bg);color:var(--ink-2);border-radius:99px;padding:2.5px 9px}
+.site .arrow{position:absolute;top:14px;right:15px;font-size:11px;color:var(--lock);transition:.15s}
+.site:hover .arrow{color:var(--ai-bar);transform:translateX(2px)}
+.empty-msg{padding:60px 0;text-align:center;color:var(--ink-2);font-size:13px}
+
+/* ===== Toast ===== */
+.toast{position:fixed;left:50%;bottom:34px;transform:translate(-50%,20px);background:#1f2430;
+  color:#fff;font-size:13px;border-radius:11px;padding:11px 20px;opacity:0;pointer-events:none;
+  transition:.3s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="tabs">
+    <button class="tab active" data-view="home" onclick="switchView('home')">台</button>
+    <button class="tab" data-view="ai" onclick="switchView('ai')">AI 选型</button>
+    <button class="tab" data-view="pm" onclick="switchView('pm')">项目管理</button>
+    <button class="tab" data-view="assets" onclick="switchView('assets')">素材库</button>
+  </div>
+  <button class="icon-btn" onclick="toggleTheme()" title="深浅色">🌓</button>
+</nav>
+
+<!-- ============ 台 ============ -->
+<section class="view active" id="view-home">
+  <div class="console">
+    <div class="mod" onclick="switchView('ai')">
+      <div class="mod-head"><h2>AI 选型</h2><span class="mod-metric">8 类项目 × 7 工具</span></div>
+      <div class="mod-body"><div class="heat" id="homeHeat"></div></div>
+      <div class="mod-foot">进入选型矩阵 →</div>
+    </div>
+    <div class="mod" onclick="switchView('pm')">
+      <div class="mod-head"><h2>项目管理</h2><span class="mod-metric">5 纪律 · 3 门禁</span></div>
+      <div class="mod-body">
+        <div class="loop">
+          <div class="loop-track">
+            <div class="loop-node">拆解</div><span class="loop-arrow">→</span>
+            <div class="loop-node">执行</div><span class="loop-arrow">→</span>
+            <div class="loop-node">验收</div><span class="loop-arrow">→</span>
+            <div class="loop-node gold">点亮</div>
+          </div>
+          <div class="loop-bar"><i></i></div>
+          <div class="loop-gates"><span>依赖锁</span><span>阶段锁</span><span>DoD 锁</span></div>
+        </div>
+      </div>
+      <div class="mod-foot">进入方法地图 →</div>
+    </div>
+    <div class="mod" onclick="switchView('assets')">
+      <div class="mod-head"><h2>素材库</h2><span class="mod-metric">10 类 · 97 站点</span></div>
+      <div class="mod-body"><div class="galaxy" id="homeGalaxy"></div></div>
+      <div class="mod-foot">进入素材导航 →</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI 选型 ============ -->
+<section class="view" id="view-ai">
+  <div class="ai-wrap">
+    <div class="sec-title">项目类型</div>
+    <div class="chips" id="typeChips"></div>
+    <div class="result" id="aiResult"></div>
+    <div class="sec-title">同型对比</div>
+    <div class="bars" id="aiBars"></div>
+    <div class="sec-title" style="margin-top:30px">阶段武器</div>
+    <div class="stages" id="stageChips"></div>
+    <div class="stage-detail" id="stageDetail"></div>
+  </div>
+</section>
+
+<!-- ============ 项目管理 ============ -->
+<section class="view" id="view-pm">
+  <div class="pm-wrap">
+    <div class="pm-block">
+      <h3>主循环</h3>
+      <div class="loop-big">
+        <div class="loop">
+          <div class="loop-track">
+            <div class="loop-node">拆解<br><small style="font-size:9.5px;font-weight:600;opacity:.65">最小纵向切片</small></div>
+            <span class="loop-arrow">→</span>
+            <div class="loop-node">执行<br><small style="font-size:9.5px;font-weight:600;opacity:.65">AI 为主</small></div>
+            <span class="loop-arrow">→</span>
+            <div class="loop-node">验收<br><small style="font-size:9.5px;font-weight:600;opacity:.65">DoD 清单</small></div>
+            <span class="loop-arrow">→</span>
+            <div class="loop-node gold">点亮<br><small style="font-size:9.5px;font-weight:600;opacity:.65">解锁下游</small></div>
+          </div>
+          <div class="loop-bar"><i></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pm-block">
+      <h3>五纪律</h3>
+      <div class="pm-rows" id="prChips"></div>
+      <div class="pr-detail" id="prDetail"></div>
+    </div>
+
+    <div class="pm-block">
+      <h3>三层门禁</h3>
+      <div class="gates">
+        <div class="gate"><div class="gic">🔒</div><div><b>依赖锁</b><small>前置未完成 → 不许动</small></div></div>
+        <div class="gate"><div class="gic">🚧</div><div><b>阶段锁</b><small>上一阶段没通关 → 整列置灰</small></div></div>
+        <div class="gate"><div class="gic">✅</div><div><b>DoD 锁</b><small>验收没勾完 → 点亮弹确认</small></div></div>
+      </div>
+    </div>
+
+    <div class="pm-block">
+      <h3>阶段轨</h3>
+      <div class="phase-rail" id="phaseRail"></div>
+      <div class="ph-detail" id="phaseDetail"></div>
+    </div>
+
+    <div class="cta-row">
+      <a class="btn primary" href="templates/pm-dashboard.html">🎮 打开技能树看板</a>
+      <a class="btn" href="docs/02-project-management.md">方法论文档</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 素材库 ============ -->
+<section class="view" id="view-assets">
+  <div class="asset-wrap">
+    <div class="asset-top">
+      <input class="search" id="assetSearch" placeholder="搜索站点 / 用途" oninput="renderAssetGrid()">
+      <div class="chips" id="catChips" style="margin-bottom:0"></div>
+    </div>
+    <div class="grid" id="assetGrid"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+const TOOLS5 = ["Claude Code","Cursor","Codex","Gemini CLI","Copilot"];
+const TOOL_SHORT = ["Claude","Cursor","Codex","Gemini","Copilot"];
+
+const AI_TYPES = [
+  { id:"web", name:"Web 应用", main:"Cursor", sub:"Claude Code",
+    why:"前端迭代快、要实时预览，IDE 体验关键",
+    scores:[85,95,65,60,70] },
+  { id:"mobile", name:"移动应用", main:"Claude Code", sub:"Cursor",
+    why:"构建链路长、多平台调试，终端大任务能力强",
+    scores:[95,80,70,60,65] },
+  { id:"desktop", name:"桌面应用", main:"Cursor", sub:"Claude Code",
+    why:"同 Web，打包配置复杂时切终端",
+    scores:[85,90,65,60,70] },
+  { id:"game", name:"游戏", main:"Claude Code", sub:"Copilot",
+    why:"引擎文件多、场景配置杂，大上下文更重要",
+    scores:[92,78,65,62,72] },
+  { id:"data", name:"数据工具", main:"Gemini CLI", sub:"Claude Code",
+    why:"批量处理、大文件分析，免费额度友好",
+    scores:[85,68,70,92,60] },
+  { id:"mini", name:"小程序", main:"Cursor", sub:"Claude Code",
+    why:"迭代快、要贴 IDE 调试器",
+    scores:[84,92,64,60,70] },
+  { id:"api", name:"API / 后端", main:"Claude Code", sub:"Codex",
+    why:"接口设计与重构是长任务",
+    scores:[94,76,78,62,68] },
+  { id:"doc", name:"文档 / 落地页", main:"Copilot", sub:"Cursor",
+    why:"轻量任务，随主力工具顺带做",
+    scores:[68,70,62,65,88] }
+];
+
+const AI_STAGES = [
+  { name:"想法→需求", icon:"💡", tool:"任意对话 AI + PRD 模板", use:"不写代码。产出：PRD + 范围冻结清单" },
+  { name:"架构设计", icon:"📐", tool:"Claude Code · Plan Mode", use:"产出：技术方案、目录结构、数据模型" },
+  { name:"骨架搭建", icon:"🏗️", tool:"Cursor / Claude Code", use:"大任务一把梭，但限定在骨架范围内" },
+  { name:"功能迭代", icon:"🔁", tool:"Cursor（日常）+ Claude Code（硬骨头）", use:"最小纵向切片，一次一个闭环" },
+  { name:"调试修复", icon:"🐛", tool:"Claude Code", use:"红队提示让它自己找 bug" },
+  { name:"重构优化", icon:"♻️", tool:"Claude Code", use:"多文件重构是它的主场" },
+  { name:"测试审查", icon:"🧪", tool:"Claude Code / Copilot PR Agent", use:"让 AI 假设代码有 bug 列失败场景" },
+  { name:"部署运维", icon:"🚀", tool:"Codex CLI / Gemini CLI", use:"脚本化批量、CI 集成" }
+];
+
+const PRINCIPLES = [
+  { name:"最小纵向切片", icon:"🗡️", ok:"一次只做一个边界清晰的可验证闭环", bad:"AI 一次改 30 个文件，问题无法定位" },
+  { name:"阶段 DoD 纪律", icon:"🎯", ok:"阶段目标没达到不进下一阶段", bad:"越写越歪，推倒重来" },
+  { name:"范围冻结", icon:"🧊", ok:"v1 做什么、不做什么，开工前写死", bad:"需求蔓延，永远做不完" },
+  { name:"文档即上下文", icon:"📜", ok:"重要决策写进文档，不靠聊天记录", bad:"换会话/换人/换工具就失忆" },
+  { name:"熔断机制", icon:"🛑", ok:"AI 陷入循环改 A→B→A 就立即止损", bad:"token 烧光，代码更烂" }
+];
+
+const PHASES = [
+  { no:"Phase 0", name:"文档体系初始化", dod:"AGENTS.md、README、docs/ 结构就绪" },
+  { no:"Phase 1", name:"技术骨架", dod:"服务能启动、配置能读、依赖装好" },
+  { no:"Phase 2-3", name:"核心链路", dod:"端到端跑通一条主流程" },
+  { no:"Phase 4", name:"业务功能", dod:"按最小切片逐个交付，每个有验收" },
+  { no:"Phase 5", name:"前端 / 界面", dod:"页面拆组件、接真实数据" },
+  { no:"Phase 6", name:"测试与加固", dod:"红队测试、边界用例、真实数据验证" },
+  { no:"Phase 7", name:"收尾上线", dod:"部署、文档同步、范围清单核对" }
+];
+
+const CATS = [
+  { id:"ui", name:"UI 组件", icon:"🧩" },
+  { id:"icon", name:"图标", icon:"🔲" },
+  { id:"font", name:"字体", icon:"🔤" },
+  { id:"img", name:"图片插画", icon:"🖼️" },
+  { id:"motion", name:"动效", icon:"✨" },
+  { id:"game", name:"游戏素材", icon:"🎮" },
+  { id:"av", name:"音视频", icon:"🔊" },
+  { id:"3d", name:"3D 模型", icon:"🧊" },
+  { id:"color", name:"配色灵感", icon:"🎨" },
+  { id:"mock", name:"Mock 数据", icon:"📊" }
+];
+
+const SITES = [
+  // UI
+  ["shadcn/ui","https://ui.shadcn.com","MIT","ui","复制进项目的 React 组件金标准，AI 生态默认","Web（React）"],
+  ["Tailwind CSS","https://tailwindcss.com","MIT","ui","工具类 CSS，Lovable/v0/Bolt 默认输出","Web"],
+  ["Radix UI","https://www.radix-ui.com","MIT","ui","无样式可访问组件，shadcn 底层","Web"],
+  ["daisyUI","https://daisyui.com","MIT","ui","Tailwind 插件，语义化短类名 + 主题","Web"],
+  ["HeroUI","https://www.heroui.com","Apache-2.0","ui","可访问 React 组件（原 NextUI），有 MCP","Web（React）"],
+  ["Magic UI","https://magicui.design","MIT","ui","落地页动效组件（跑马灯、发光按钮）","Web 营销页"],
+  ["Aceternity UI","https://ui.aceternity.com","部分免费","ui","高质感动效组件，光线/背景/卡片","Web 落地页"],
+  ["React Bits","https://reactbits.dev","开源","ui","文字/背景/鼠标交互动效，可预览调参","Web（React）"],
+  ["Vue Bits","https://vue-bits.dev","开源","ui","React Bits 的 Vue 版","Web（Vue）"],
+  ["Uiverse","https://uiverse.io","可商用（逐个看）","ui","最大开源 UI 元素库（按钮/卡片等）","所有界面"],
+  ["21st.dev","https://21st.dev","逐个看","ui","社区组件模板，shadcn 风格 registry + MCP","Web（React）"],
+  ["Tremor","https://tremor.so","Apache-2.0","ui","图表/仪表盘组件","数据看板"],
+  ["Ant Design","https://ant.design","MIT","ui","企业级中后台组件（中文文档全）","中后台"],
+  ["Element Plus","https://element-plus.org","MIT","ui","Vue3 组件库，中文生态","Vue 中后台"],
+  ["Flutter 官方组件","https://docs.flutter.dev/ui/widgets","BSD-3","ui","移动端默认起手","移动"],
+  ["Material 3","https://m3.material.io","Apache-2.0","ui","Google 设计系统，多端","移动/桌面"],
+  ["Tauri UI 模板","https://tauri.app","MIT/Apache","ui","桌面端起手模板","桌面"],
+  ["NextUI 生态","https://github.com/heroui","Apache-2.0","ui","表单、表格全套","Web 后台"],
+  // 图标
+  ["Lucide","https://lucide.dev","ISC","icon","2000+ 开源图标，AI 项目默认","所有"],
+  ["Tabler Icons","https://tabler.io/icons","MIT","icon","5000+ 描边图标，风格统一","所有"],
+  ["Heroicons","https://heroicons.com","MIT","icon","Tailwind 官方出品","Web"],
+  ["Phosphor Icons","https://phosphoricons.com","MIT","icon","多字重风格图标","所有"],
+  ["Remix Icon","https://remixicon.com","Apache-2.0","icon","中文场景友好","Web/移动"],
+  ["iconfont","https://www.iconfont.cn","项目内自用注意","icon","阿里图标库，中文全","中文项目"],
+  ["Simple Icons","https://simpleicons.org","CC0","icon","品牌 logo 图标","品牌展示"],
+  ["Iconoir","https://iconoir.com","MIT","icon","免费开放图标集","所有"],
+  ["Feather","https://feathericons.com","MIT","icon","经典轻量图标","Web"],
+  // 字体
+  ["Google Fonts","https://fonts.google.com","OFL 多数","font","免费开源字体，商用友好","所有"],
+  ["Fontsource","https://fontsource.org","同字体 License","font","npm 自托管字体，加载快","Web"],
+  ["霞鹜文楷","https://github.com/lxgw/LxgwWenKai","OFL","font","优质中文开源字体","中文项目"],
+  ["思源黑体","https://fonts.google.com/noto/specimen/Noto+Sans+SC","OFL","font","中文黑体标准","中文项目"],
+  ["思源宋体","https://fonts.google.com/noto/specimen/Noto+Serif+SC","OFL","font","中文宋体标准","中文项目"],
+  ["HarmonyOS Sans","https://developer.harmonyos.com","免费商用","font","华为鸿蒙字体，现代感","中文 UI"],
+  ["MiSans","https://hyperos.mi.com/font","免费商用","font","小米字体，界面清晰","中文 UI"],
+  ["阿里巴巴普惠体","https://fonts.alibabagroup.com","免费商用","font","阿里字体家族","中文项目"],
+  ["Cal Sans","https://github.com/calcom/font-faces","OFL","font","UI 优化几何无衬线","Web UI"],
+  ["JetBrains Mono","https://www.jetbrains.com/lp/mono","OFL","font","编程字体","代码展示"],
+  ["Google Fonts 图标","https://fonts.google.com/icons","Apache-2.0","font","Material 图标字体","Web/移动"],
+  // 图片
+  ["Unsplash","https://unsplash.com","Unsplash License","img","免费高清摄影图，可商用免署名","Hero 图、博客"],
+  ["Pexels","https://pexels.com","Pexels License","img","免费图片+视频，可商用免署名","Web/广告"],
+  ["Pixabay","https://pixabay.com","Pixabay License","img","图片/视频/插画/音效","所有"],
+  ["unDraw","https://undraw.co","免费商用","img","可改色 SVG 插画","落地页"],
+  ["Storyset","https://storyset.com","免费（署名）","img","场景插画，可定制","落地页"],
+  ["Open Peeps","https://www.openpeeps.com","CC0","img","手绘人物插画","品牌感页面"],
+  ["DrawKit","https://www.drawkit.com","部分免费","img","插画和图标包","落地页"],
+  ["ManyPixels Gallery","https://www.manypixels.co/gallery","免费商用","img","插画库","落地页"],
+  ["Foodish","https://github.com/surhud004/foodish","MIT","img","食物图片 API（demo 用）","演示数据"],
+  ["Picsum Photos","https://picsum.photos","免费","img","随机占位图","开发占位"],
+  // 动效
+  ["Motion (Framer)","https://motion.dev","MIT","motion","React 动画标准库","Web"],
+  ["GSAP","https://gsap.com","免费（部分插件付费）","motion","时间轴动画王者","Web"],
+  ["LottieFiles","https://lottiefiles.com","逐个看","motion","JSON 矢量动画","Web/移动"],
+  ["Rive","https://rive.app","部分免费","motion","交互动画运行时","游戏/Web"],
+  ["CSS Background Patterns","https://heropatterns.com","MIT","motion","SVG 背景图案","Web"],
+  ["Gradient Magic","https://gradientmagic.com","免费","motion","CSS 渐变灵感","Web"],
+  ["Shader Park","https://shaderpark.com","开源","motion","交互式 shader","Web 3D"],
+  ["React Spring","https://react-spring.dev","MIT","motion","React 物理动画","Web"],
+  ["Auto-Animate","https://auto-animate.formkit.com","MIT","motion","零配置微动效","Web"],
+  ["Hover.css","https://ianlunn.github.io/Hover","MIT","motion","悬停动效集","Web"],
+  // 游戏
+  ["Kenney","https://kenney.nl","CC0","game","顶级免费游戏素材（2D/3D/UI/音效）","游戏"],
+  ["OpenGameArt","https://opengameart.org","混合（逐个看）","game","最大游戏素材社区","游戏"],
+  ["itch.io Game Assets","https://itch.io/game-assets","逐个看","game","独立游戏素材（免费+付费）","游戏"],
+  ["CraftPix","https://craftpix.net","部分免费","game","2D 精灵/瓦片集","游戏"],
+  ["Game-icons.net","https://game-icons.net","CC BY","game","游戏图标库","游戏"],
+  ["lospec","https://lospec.com","免费","game","像素画调色板/工具","像素游戏"],
+  ["LDtk","https://ldtk.io","MIT","game","2D 关卡编辑器","游戏工具"],
+  ["Tiled","https://www.mapeditor.org","GPL","game","瓦片地图编辑器","游戏工具"],
+  ["Phaser","https://phaser.io","MIT 等","game","游戏引擎（自带示例素材）","游戏"],
+  // 音视频
+  ["Freesound","https://freesound.org","混合 CC","av","音效素材库（逐个看协议）","游戏/视频"],
+  ["Pixabay Music","https://pixabay.com/music","Pixabay License","av","免费音乐","视频/应用"],
+  ["Free Music Archive","https://freemusicarchive.org","混合 CC","av","音乐库","视频"],
+  ["BBC Sound Effects","https://sound-effects.bbcreatives.co.uk","RemArc","av","广播级音效（个人/教育/研究）","非商用项目"],
+  ["Mixkit","https://mixkit.co","免费商用","av","音效+视频模板","视频"],
+  ["Coverr","https://coverr.co","免费商用","av","视频背景","Web"],
+  ["ElevenLabs SFX","https://elevenlabs.io","服务条款","av","AI 生成音效","快速原型"],
+  // 3D
+  ["Sketchfab","https://sketchfab.com","混合（过滤 CC）","3d","最大 3D 模型库","游戏/Web 3D"],
+  ["Poly Haven","https://polyhaven.com","CC0","3d","HDR/纹理/模型全免","游戏/渲染"],
+  ["Quaternius","https://quaternius.com","CC0","3d","低多边形游戏模型","游戏"],
+  ["Kenney 3D","https://kenney.nl/assets","CC0","3d","3D 游戏素材","游戏"],
+  ["Poly Pizza","https://poly.pizza","混合","3d","低多边形模型搜索","游戏"],
+  ["ambientCG","https://ambientcg.com","CC0","3d","PBR 材质贴图","渲染/游戏"],
+  ["Three.js Examples","https://threejs.org/examples","MIT","3d","Web 3D 起手示例","Web 3D"],
+  // 配色
+  ["Realtime Colors","https://realtimecolors.com","免费","color","实时预览配色在页面上的效果","Web"],
+  ["Coolors","https://coolors.co","免费","color","配色方案生成器","所有"],
+  ["Color Hunt","https://colorhunt.co","免费","color","社区配色板","所有"],
+  ["Happy Hues","https://www.happyhues.co","免费","color","场景化配色示范","Web"],
+  ["Dribbble","https://dribbble.com","免费","color","设计灵感","所有"],
+  ["Mobbin","https://mobbin.com","免费","color","真实 App 界面截图（移动端参考）","移动"],
+  ["Page Flows","https://pageflows.com","免费","color","用户流程录屏参考","产品设计"],
+  ["SaaS Landing Page","https://saaslandingpage.com","免费","color","SaaS 落地页灵感","Web"],
+  ["Tailwind UI","https://tailwindui.com","付费","color","高质量付费组件（部分场景值）","Web"],
+  // Mock
+  ["JSONPlaceholder","https://jsonplaceholder.typicode.com","免费","mock","免费假 REST API","前端原型"],
+  ["Mockaroo","https://mockaroo.com","免费","mock","可定制假数据生成","测试数据"],
+  ["Faker.js","https://fakerjs.dev","MIT","mock","代码生成假数据","测试"],
+  ["Chance.js","https://chancejs.com","MIT","mock","随机数据","测试"],
+  ["HuggingFace Datasets","https://huggingface.co/datasets","各种公开数据集","mock","公开数据集","数据项目"],
+  ["中国统计年鉴","https://www.stats.gov.cn","官方统计","mock","官方统计数据","数据分析"],
+  ["AkShare","https://akshare.xyz","注意协议","mock","金融数据接口","金融数据"]
+];
+
+/* ================= 状态 ================= */
+let curType = "web";
+let curStage = 0;
+let curPr = 0;
+let curPhase = 0;
+let curCat = "all";
+
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function licOk(lic){
+  return !/逐个看|混合|部分|注意|付费|服务条款|RemArc|CC BY|GPL|署名/.test(lic);
+}
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), 2100);
+}
+
+/* ================= 视图切换 ================= */
+function switchView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  const v = document.getElementById("view-"+name);
+  if(v) v.classList.add("active");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.view===name));
+  document.querySelector(".view.active").scrollTop = 0;
+}
+
+/* ================= 台 ================= */
+function renderHome(){
+  // 迷你热力图
+  let h = `<div></div>` + TOOL_SHORT.map(t=>`<div class="hcol">${t}</div>`).join("");
+  AI_TYPES.forEach(t=>{
+    h += `<div class="hrow">${t.name}</div>`;
+    t.scores.forEach(s=>{
+      const a = (0.10 + (s-55)/45*0.85).toFixed(2);
+      h += `<div class="cell" style="opacity:${a}" title="${t.name} × ${s}"></div>`;
+    });
+  });
+  document.getElementById("homeHeat").innerHTML = h;
+
+  // 素材星系（取数量前 8 类）
+  const counts = {};
+  SITES.forEach(s=>counts[s[3]] = (counts[s[3]]||0)+1);
+  document.getElementById("homeGalaxy").innerHTML = CATS.slice(0,8).map((c,i)=>`
+    <div class="bub ${i%3===0?"pulse":""}" title="${c.name}">
+      ${c.icon}<small>${counts[c.id]||0}</small>
+    </div>`).join("");
+}
+
+/* ================= AI 选型 ================= */
+function renderAI(){
+  document.getElementById("typeChips").innerHTML = AI_TYPES.map(t=>`
+    <button class="chip-btn ${t.id===curType?"on":""}" onclick="selectType('${t.id}')">${t.name}</button>`).join("");
+  renderAIResult();
+  document.getElementById("stageChips").innerHTML = AI_STAGES.map((s,i)=>`
+    <button class="stage-btn ${i===curStage?"on":""}" onclick="selectStage(${i})">${s.icon} ${s.name}</button>`).join("");
+  renderStageDetail();
+}
+function renderAIResult(){
+  const t = AI_TYPES.find(x=>x.id===curType) || AI_TYPES[0];
+  const sMain = TOOLS5.indexOf(t.main);
+  const sSub = TOOLS5.indexOf(t.sub);
+  document.getElementById("aiResult").innerHTML = `
+    <div class="rcard main">
+      <div class="rrole">主力</div>
+      <div class="rname">${esc(t.main)}</div>
+      <div class="rwhy">${esc(t.why)}</div>
+      <div class="fitbar"><i data-w="${t.scores[sMain<0?0:sMain]}"></i></div>
+    </div>
+    <div class="rcard">
+      <div class="rrole">辅助</div>
+      <div class="rname" style="color:var(--ai-bar)">${esc(t.sub)}</div>
+      <div class="rwhy">补盲区：硬骨头任务 / 长任务换终端打法</div>
+      <div class="fitbar"><i data-w="${t.scores[sSub<0?1:sSub]}" style="background:var(--ai-bar)"></i></div>
+    </div>`;
+  document.getElementById("aiBars").innerHTML = t.scores.map((s,i)=>`
+    <div class="brow">
+      <div class="bname">${TOOL_SHORT[i]}</div>
+      <div class="btrack"><i data-w="${s}" style="${i===sMain?"background:linear-gradient(90deg,var(--ai-bar),var(--gold))":""}"></i></div>
+      <div class="bval">${s}</div>
+    </div>`).join("");
+  requestAnimationFrame(()=>{
+    document.querySelectorAll("#aiResult .fitbar i, #aiBars .btrack i").forEach(el=>{
+      el.style.width = el.dataset.w + "%";
+    });
+  });
+}
+function selectType(id){ curType = id; renderAI(); }
+function selectStage(i){ curStage = i; renderAI(); }
+function renderStageDetail(){
+  const s = AI_STAGES[curStage];
+  document.getElementById("stageDetail").innerHTML =
+    `<b>${s.icon} ${esc(s.name)} · ${esc(s.tool)}</b><div style="margin-top:6px;color:var(--ink-2)">${esc(s.use)}</div>`;
+}
+
+/* ================= 项目管理 ================= */
+function renderPM(){
+  document.getElementById("prChips").innerHTML = PRINCIPLES.map((p,i)=>`
+    <button class="pr-chip ${i===curPr?"on":""}" onclick="selectPr(${i})">${p.icon} ${p.name}</button>`).join("");
+  renderPrDetail();
+  document.getElementById("phaseRail").innerHTML = PHASES.map((p,i)=>`
+    <div class="ph ${i===curPhase?"on":""}" onclick="selectPhase(${i})">
+      <div class="pn">${p.no}</div><div class="pt">${p.name}</div>
+    </div>`).join("");
+  renderPhaseDetail();
+}
+function renderPrDetail(){
+  const p = PRINCIPLES[curPr];
+  document.getElementById("prDetail").innerHTML = `
+    <div class="box ok"><b>应该</b>${esc(p.ok)}</div>
+    <div class="box bad"><b>违背后果</b>${esc(p.bad)}</div>`;
+}
+function selectPr(i){ curPr = i; renderPM(); }
+function selectPhase(i){ curPhase = i; renderPM(); }
+function renderPhaseDetail(){
+  const p = PHASES[curPhase];
+  document.getElementById("phaseDetail").innerHTML =
+    `<b style="color:var(--ai-bar)">${p.no} · ${esc(p.name)}</b><div style="margin-top:6px;color:var(--ink-2)">DoD：${esc(p.dod)}</div>`;
+}
+
+/* ================= 素材库 ================= */
+function renderAssetChips(){
+  const counts = {};
+  SITES.forEach(s=>counts[s[3]] = (counts[s[3]]||0)+1);
+  document.getElementById("catChips").innerHTML =
+    `<button class="chip-btn ${curCat==="all"?"on":""}" onclick="selectCat('all')">全部 ${SITES.length}</button>` +
+    CATS.map(c=>`<button class="chip-btn ${curCat===c.id?"on":""}" onclick="selectCat('${c.id}')">${c.icon} ${c.name} ${counts[c.id]||0}</button>`).join("");
+}
+function selectCat(id){ curCat = id; renderAssetChips(); renderAssetGrid(); }
+function renderAssetGrid(){
+  const q = (document.getElementById("assetSearch").value||"").trim().toLowerCase();
+  const rows = SITES.filter(s=>{
+    if(curCat!=="all" && s[3]!==curCat) return false;
+    if(q && !(s[0]+" "+s[4]+" "+s[5]+" "+s[2]).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const grid = document.getElementById("assetGrid");
+  if(!rows.length){ grid.innerHTML = `<div class="empty-msg">没有匹配的站点</div>`; return; }
+  grid.innerHTML = rows.map((s,i)=>{
+    const ok = licOk(s[2]);
+    return `
+    <div class="site" style="animation-delay:${Math.min(i*35,500)}ms" onclick="openSite('${s[1]}')">
+      <div class="sname">${esc(s[0])}<span class="arrow">↗</span></div>
+      <div class="snote">${esc(s[4])}</div>
+      <div class="sfoot">
+        <span class="lic ${ok?"ok":"warn"}">${esc(s[2])}</span>
+        <span class="suse">${esc(s[5])}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+function openSite(url){ window.open(url, "_blank", "noopener"); }
+
+/* ================= 主题 ================= */
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute("data-theme");
+  const next = cur === "dark" ? "" : "dark";
+  if(next) document.documentElement.setAttribute("data-theme", next);
+  else document.documentElement.removeAttribute("data-theme");
+  try{ localStorage.setItem("vibe-console-theme", next); }catch(e){}
+}
+
+/* ================= 启动 ================= */
+try{
+  const th = localStorage.getItem("vibe-console-theme");
+  if(th) document.documentElement.setAttribute("data-theme", th);
+}catch(e){}
+renderHome();
+renderAI();
+renderPM();
+renderAssetChips();
+renderAssetGrid();
+</script>
+</body>
+</html>

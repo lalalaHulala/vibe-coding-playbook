@@ -27,13 +27,15 @@ Vibe Coding's real barrier isn't writing code — it's three **knowledge gaps**:
 
 ## 📖 Navigation
 
+> **[index.html · Visual Console](index.html) ⭐ start here** — AI selection matrix / PM method map / asset navigation, all visualized.
+
 **Part 1 · AI Usage**
 - [01 · AI Tool Selection Matrix](docs/01-ai-selection.md) — pick tools by project type / stage / budget
 
 **Part 2 · Project Management**
 - [02 · PM Methodology](docs/02-project-management.md) — minimal vertical slices, circuit breakers, phase DoD
 - [03 · Context Engineering](docs/03-context-engineering.md) — AGENTS.md system
-- [04 · Visual PM Guide](docs/04-visual-pm.md) — kanban / gantt / milestones / risk matrix
+- [04 · Visual PM Guide](docs/04-visual-pm.md) — game skill-tree management with 3-layer gates
 - [templates/pm-dashboard.html](templates/pm-dashboard.html) ⭐ — single-file interactive PM board
 
 **Part 3 · Assets**
@@ -58,10 +60,10 @@ Vibe Coding's real barrier isn't writing code — it's three **knowledge gaps**:
 ## ⚡ 60-Second Start
 
 ```
-1. Open docs/01-ai-selection.md → find your project type → pick tools
+1. Open index.html visual console → AI Selection tab → pick tools by project type
 2. Copy templates/AGENTS.md into your project root
 3. Copy templates/pm-dashboard.html → open in browser → fill in your tasks
-4. Bookmark asset sites from docs/05-assets.md
+4. Bookmark asset sites from the Assets tab (index.html)
 5. Follow the phase checklist in docs/06-playbooks.md
 ```
 
@@ -69,7 +71,18 @@ No installation required. Everything is static.
 
 ---
 
-## 🎨 PM Dashboard Preview
+## 🎨 Visual Deliverables
+
+**[index.html](index.html) · Visual Console** — the visual entry for all three pillars, zero-dependency single file:
+
+| Tab | What it visualizes |
+|-----|--------------------|
+| **Console** | Three live modules: AI selection heatmap / PM main loop / asset galaxy |
+| **AI Selection** | Interactive 8 types × 7 tools matrix with fit bars + stage weapon table |
+| **PM** | Method map: animated loop, 5 disciplines, 3 gates, Phase 0–7 rail |
+| **Assets** | 97 sites × 10 categories, filterable, License green/amber at a glance |
+
+---
 
 `templates/pm-dashboard.html` — the flagship deliverable. A **game skill-tree** AI task board, zero-dependency single file. Three views, one job each:
 
