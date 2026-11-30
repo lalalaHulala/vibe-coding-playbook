@@ -50,7 +50,7 @@ Vibe Coding 的门槛不在写代码，在三个**知识盲区**：
 
 ### 🔌 第五部分 · Harness 接入
 
-- **[07 · Harness 工具接入](docs/07-harness-integration.md)** —— 规则自动注入 Claude Code / Cursor / Copilot / Codex / Gemini 等
+- **[07 · Harness 工具接入](docs/07-harness-integration.md)** —— 规则自动注入 Claude Code / Cursor / Copilot / Codex / Gemini / DSH / WorkBuddy 等
 - **[integrations/](integrations/)** —— 一键安装包：一条命令让任何 AI 工具守规矩
 
 ```powershell

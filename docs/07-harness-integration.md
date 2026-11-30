@@ -28,6 +28,8 @@ Harness = AI 编码工具的"缰绳"：规则文件、命令、加载机制。�
 | **Aider** | `CONVENTIONS.md` | 根（`--read` 加载） | ➖ |
 | **Roo Code** | `.roo/rules/` | 项目内 | ✅（需开启 `useAgentRules`） |
 | **Junie** | `.junie/guidelines.md` | 项目内 | ➖ |
+| **DeepSeek Harness (DSH)** | `AGENTS.md` / `CLAUDE.md` | 根 / 子目录 / `~/.dsh/`（+ `.local.md` 覆盖层） | ✅ 原生（渲染上限 64KB） |
+| **WorkBuddy** | Skill（`SKILL.md`） | `.workbuddy/skills/` / `~/.workbuddy/skills/` | ➖（走 Skill 体系） |
 
 > 工具支持随版本变化，拿不准查官方文档。趋势：**越来越多工具原生读 AGENTS.md**。
 
@@ -44,6 +46,8 @@ AGENTS.md  ←── 唯一维护点
    ├─ Gemini CLI    → GEMINI.md 桥接（或配 context.fileName）
    ├─ Copilot       → 原生读取，instructions 只做补充
    ├─ Cursor        → 原生读取，.mdc 只做强制补充
+   ├─ DSH           → 原生读取，零桥接
+   ├─ WorkBuddy     → Skill 体系（SKILL.md 单独维护，方法论按需加载）
    └─ 其他          → 桥接文件指向 AGENTS.md + 兜底速览
 ```
 
@@ -52,6 +56,8 @@ AGENTS.md  ←── 唯一维护点
 - Cursor 的 `.cursor/rules/` 只认 `.mdc`（带 YAML frontmatter），普通 `.md` 会被忽略。
 - Gemini CLI 想双读：`.gemini/settings.json` 加 `"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}`。
 - Codex 有 32KiB 合并上限（`project_doc_max_bytes`），AGENTS.md 保持精炼。
+- DSH 的项目根 = 往上找最近的 `.git` 祖先（无 `.git` 时用当前目录）；skill 的 `name` 必须 kebab-case，缺 frontmatter 会被静默忽略。
+- WorkBuddy 的 skill 是"按需加载"，`description` 字段决定何时被触发——写"什么时候用我"，不是"我是什么"。
 
 ---
 
@@ -85,6 +91,8 @@ AGENTS.md  ←── 唯一维护点
 | **Claude Code** | CLAUDE.md 桥接 + 5 个斜杠命令（见下表） |
 | **Cursor** | 2 条规则：vibe-method（alwaysApply 强制）+ vibe-workflow（按需） |
 | **Copilot** | 仓库指令 + 2 个 prompt 文件（vibe-plan / vibe-redteam） |
+| **DSH** | 零桥接（原生读 AGENTS.md）+ `.dsh/skills/vibe-method/`（拆解/红队/归档按需加载） |
+| **WorkBuddy** | `.workbuddy/skills/vibe-method/`（或用户级 `~/.workbuddy/skills/`），会话内按需调用 |
 | **其他** | 对应桥接规则文件 |
 
 ### Claude Code 斜杠命令
@@ -117,6 +125,9 @@ Copilot 版对应 `.github/prompts/vibe-plan.prompt.md` / `vibe-redteam.prompt.m
 | Devin/Windsurf | `devin/rules/vibe-method.md` | `.devin/rules/`（旧版 `.windsurf/rules/`） |
 | Cline | `clinerules/vibe-method.md` | `.clinerules/` |
 | Aider | `aider/CONVENTIONS.md` | 根 `CONVENTIONS.md` |
+| DSH | 无需桥接 | — （原生读根 `AGENTS.md`） |
+| DSH | `skills/vibe-method/SKILL.md` | `.dsh/skills/vibe-method/`（用户级 `~/.dsh/skills/`） |
+| WorkBuddy | `skills/vibe-method/SKILL.md` | `.workbuddy/skills/vibe-method/`（用户级 `~/.workbuddy/skills/`） |
 | Agent Skills | `skills/vibe-method/SKILL.md` | 你的 skills 目录 |
 
 装完后改规则只改 `AGENTS.md`，桥接文件别重复维护。

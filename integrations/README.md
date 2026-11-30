@@ -19,6 +19,15 @@
 ./install.sh ../my-project claude,cursor
 ```
 
+用户级安装（装到 `~/.dsh/`、`~/.workbuddy/skills/`，跨项目生效，与目标目录无关）：
+
+```powershell
+.\install.ps1 -Target ..\my-project -Tools dsh-user,workbuddy-user
+```
+```bash
+./install.sh ../my-project dsh-user,workbuddy-user
+```
+
 安装器会把 `core/AGENTS.md` + 对应工具的桥接文件复制到目标项目，**不覆盖已有文件**（已有文件跳过并提示）。
 
 ## 工具 × 规文件矩阵（2026-11 核对）
@@ -33,6 +42,8 @@
 | **Devin Desktop / Windsurf** | `.devin/rules/*.md`（旧 `.windsurf/rules/`） | ✅ 原生 | vibe-method.md 补充 |
 | **Cline** | `.clinerules/` | ✅ 原生 | vibe-method.md 补充 |
 | **Aider** | `CONVENTIONS.md` | ➖ | CONVENTIONS.md + `.aider.conf.yml` 参考 |
+| **DeepSeek Harness (DSH)** | `AGENTS.md` / `CLAUDE.md`（根 + 子目录 + `.local.md` 覆盖层） | ✅ 原生 | core/AGENTS.md 直接生效 + skill 装 `.dsh/skills/` |
+| **WorkBuddy** | Skill 体系（`.workbuddy/skills/` / `~/.workbuddy/skills/`） | ➖ 走 Skill | vibe-method SKILL.md 装进 skills 目录 |
 | **通用（Agent Skills）** | `SKILL.md` | ➖ | skills/vibe-method/ 可复制进 skills 目录 |
 
 **单一事实源策略：**
@@ -42,7 +53,12 @@ core/AGENTS.md  ←── 只在这里改规则
     ├── GEMINI.md            → 桥接速览
     ├── copilot-instructions → 桥接速览
     ├── .cursor/rules/*.mdc  → 强制补充（Cursor 原生也读 AGENTS.md）
-    └── devin/cline/aider    → 强制补充
+    ├── devin/cline/aider    → 强制补充
+    └── dsh                  → 原生读 AGENTS.md（零桥接）
+skills/vibe-method/SKILL.md  ←── skill 单一事实源
+    ├── .dsh/skills/         → DSH（user 级 ~/.dsh/skills/）
+    ├── .workbuddy/skills/   → WorkBuddy（user 级 ~/.workbuddy/skills/）
+    └── skills/              → 通用 Agent Skills
 ```
 
 ## 目录结构
@@ -84,6 +100,8 @@ integrations/
   ```
 - **Windsurf 旧版**：`.windsurf/rules/` 兼容路径，内容与 `.devin/rules/` 相同。
 - **Aider**：`.aider.conf.yml` 里 `read: CONVENTIONS.md`。
+- **DSH（DeepSeek Harness）**：项目根 `AGENTS.md` 原生读取（项目根 = 往上找最近的 `.git`，非 git 仓库时以当前目录为准）；skill 放 `.dsh/skills/vibe-method/SKILL.md`，用户级放 `~/.dsh/skills/`。frontmatter 的 `name` 必须 kebab-case。全局规则另可放 `~/.dsh/AGENTS.md`。
+- **WorkBuddy**：项目级 skill 放 `{workspace}/.workbuddy/skills/vibe-method/SKILL.md`，用户级（跨项目）放 `~/.workbuddy/skills/vibe-method/SKILL.md`。
 
 ## 升级与维护
 

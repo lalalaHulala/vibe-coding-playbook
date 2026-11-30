@@ -7,11 +7,11 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")" && pwd)"
 
 TARGET="${1:-}"
-TOOLS="${2:-claude,cursor,copilot,gemini,devin,cline,aider,skills}"
+TOOLS="${2:-claude,cursor,copilot,gemini,devin,cline,aider,skills,dsh,workbuddy}"
 FORCE="${3:-}"
 
 if [[ -z "$TARGET" ]]; then
-  echo "用法: $0 <目标目录> [claude,cursor,copilot,gemini,devin,cline,aider,skills] [--force]"; exit 1
+  echo "用法: $0 <目标目录> [claude,cursor,copilot,gemini,devin,cline,aider,skills,dsh,workbuddy] [--force]"; exit 1
 fi
 [[ -d "$TARGET" ]] || { echo "目标目录不存在: $TARGET"; exit 1; }
 TARGET="$(cd "$TARGET" && pwd)"
@@ -28,6 +28,19 @@ copy_rule() {
   mkdir -p "$(dirname "$d")"
   cp "$s" "$d"
   echo "  安装: $rel_dst"; INSTALLED=$((INSTALLED+1))
+}
+
+# 用户级安装：目的地是绝对路径（如 ~/.dsh/...），与目标目录无关
+copy_rule_abs() {
+  local rel_src="$1" abs_dst="$2"
+  local s="$SRC/$rel_src"
+  [[ -f "$s" ]] || { echo "  [warn] 源文件缺失: $rel_src"; return; }
+  if [[ -f "$abs_dst" && "$FORCE" != "--force" ]]; then
+    echo "  跳过（已存在）: $abs_dst"; SKIPPED=$((SKIPPED+1)); return
+  fi
+  mkdir -p "$(dirname "$abs_dst")"
+  cp "$s" "$abs_dst"
+  echo "  安装: $abs_dst"; INSTALLED=$((INSTALLED+1))
 }
 
 echo "== Vibe Coding Playbook harness 安装 =="
@@ -86,8 +99,26 @@ for t in "${TOOL_ARR[@]}"; do
       echo "[agent-skills] skills/vibe-method"
       copy_rule "skills/vibe-method/SKILL.md" "skills/vibe-method/SKILL.md"
       ;;
+    dsh)
+      # DeepSeek Harness：原生读项目根 AGENTS.md（core 已装）；skill 扫 /.dsh/skills/
+      echo "[dsh] .dsh/skills（AGENTS.md 原生读取）"
+      copy_rule "skills/vibe-method/SKILL.md" ".dsh/skills/vibe-method/SKILL.md"
+      ;;
+    dsh-user)
+      echo "[dsh-user] ~/.dsh/AGENTS.md + ~/.dsh/skills"
+      copy_rule_abs "core/AGENTS.md" "$HOME/.dsh/AGENTS.md"
+      copy_rule_abs "skills/vibe-method/SKILL.md" "$HOME/.dsh/skills/vibe-method/SKILL.md"
+      ;;
+    workbuddy)
+      echo "[workbuddy] .workbuddy/skills"
+      copy_rule "skills/vibe-method/SKILL.md" ".workbuddy/skills/vibe-method/SKILL.md"
+      ;;
+    workbuddy-user)
+      echo "[workbuddy-user] ~/.workbuddy/skills"
+      copy_rule_abs "skills/vibe-method/SKILL.md" "$HOME/.workbuddy/skills/vibe-method/SKILL.md"
+      ;;
     "") ;;
-    *) echo "  [warn] 未知工具: $t（可选: claude,cursor,copilot,gemini,devin,windsurf,cline,aider,skills）" ;;
+    *) echo "  [warn] 未知工具: $t（可选: claude,cursor,copilot,gemini,devin,windsurf,cline,aider,skills,dsh,dsh-user,workbuddy,workbuddy-user）" ;;
   esac
 done
 

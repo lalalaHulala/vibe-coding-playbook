@@ -1,9 +1,10 @@
 ﻿# Vibe Coding Playbook —— harness 一键安装器（Windows PowerShell）
-# 用法：.\install.ps1 -Target ..\my-project [-Tools claude,cursor,copilot,gemini,devin,cline,aider,skills] [-Force]
+# 用法：.\install.ps1 -Target ..\my-project [-Tools claude,cursor,copilot,gemini,devin,cline,aider,skills,dsh,workbuddy] [-Force]
+# 用户级安装（与 -Target 无关，装到用户目录）：dsh-user、workbuddy-user
 
 param(
     [Parameter(Mandatory=$true)][string]$Target,
-    [string[]]$Tools = @("claude","cursor","copilot","gemini","devin","cline","aider","skills"),
+    [string[]]$Tools = @("claude","cursor","copilot","gemini","devin","cline","aider","skills","dsh","workbuddy"),
     [switch]$Force
 )
 
@@ -29,6 +30,21 @@ function Copy-Rule([string]$relSrc, [string]$relDst) {
     New-Item -ItemType Directory -Force -Path (Split-Path -Parent $d) | Out-Null
     Copy-Item $s $d -Force
     Write-Host "  安装: $relDst" -ForegroundColor Green
+    $script:installed++
+}
+
+# 用户级安装：目的地是绝对路径（如 ~/.workbuddy/skills/...），与 -Target 无关
+function Copy-RuleAbs([string]$relSrc, [string]$absDst) {
+    $s = Join-Path $src $relSrc
+    if (-not (Test-Path $s)) { Write-Warning "源文件缺失: $relSrc"; return }
+    if ((Test-Path $absDst) -and -not $Force) {
+        Write-Host "  跳过（已存在）: $absDst" -ForegroundColor Yellow
+        $script:skipped++
+        return
+    }
+    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $absDst) | Out-Null
+    Copy-Item $s $absDst -Force
+    Write-Host "  安装: $absDst" -ForegroundColor Green
     $script:installed++
 }
 
@@ -87,7 +103,28 @@ foreach ($t in $toolList) {
             Write-Host "[agent-skills] skills/vibe-method" -ForegroundColor Cyan
             Copy-Rule "skills/vibe-method/SKILL.md" "skills/vibe-method/SKILL.md"
         }
-        default { Write-Warning "未知工具: $t（可选: claude,cursor,copilot,gemini,devin,windsurf,cline,aider,skills）" }
+        "dsh" {
+            # DeepSeek Harness：原生读项目根 AGENTS.md（core 已装）；skill 扫 /.dsh/skills/
+            Write-Host "[dsh] .dsh/skills（AGENTS.md 原生读取）" -ForegroundColor Cyan
+            Copy-Rule "skills/vibe-method/SKILL.md" ".dsh/skills/vibe-method/SKILL.md"
+        }
+        "dsh-user" {
+            # DSH 用户级：全局规则 + 全局 skill（与 -Target 无关）
+            Write-Host "[dsh-user] ~/.dsh/AGENTS.md + ~/.dsh/skills" -ForegroundColor Cyan
+            Copy-RuleAbs "core/AGENTS.md" (Join-Path $HOME ".dsh/AGENTS.md")
+            Copy-RuleAbs "skills/vibe-method/SKILL.md" (Join-Path $HOME ".dsh/skills/vibe-method/SKILL.md")
+        }
+        "workbuddy" {
+            # WorkBuddy 项目级 skill（{workspace}/.workbuddy/skills/）
+            Write-Host "[workbuddy] .workbuddy/skills" -ForegroundColor Cyan
+            Copy-Rule "skills/vibe-method/SKILL.md" ".workbuddy/skills/vibe-method/SKILL.md"
+        }
+        "workbuddy-user" {
+            # WorkBuddy 用户级 skill（~/.workbuddy/skills/，与 -Target 无关）
+            Write-Host "[workbuddy-user] ~/.workbuddy/skills" -ForegroundColor Cyan
+            Copy-RuleAbs "skills/vibe-method/SKILL.md" (Join-Path $HOME ".workbuddy/skills/vibe-method/SKILL.md")
+        }
+        default { Write-Warning "未知工具: $t（可选: claude,cursor,copilot,gemini,devin,windsurf,cline,aider,skills,dsh,dsh-user,workbuddy,workbuddy-user）" }
     }
 }
 
