@@ -242,15 +242,23 @@ a{color:inherit;text-decoration:none}
 .dh-title{font-size:20px;font-weight:800;margin-top:3px;display:flex;align-items:center;gap:8px}
 .dh-desc{padding:0 22px 14px;font-size:12px;color:var(--ink-2);line-height:1.7}
 .rank-list{flex:1;overflow:auto;padding:4px 22px 30px;display:flex;flex-direction:column;gap:8px}
-.rank-row{display:grid;grid-template-columns:26px 84px 1fr 34px;gap:10px;align-items:center;
+.rank-row{display:grid;grid-template-columns:26px minmax(0,1.35fr) minmax(46px,1fr) 36px;gap:10px;align-items:center;
   padding:11px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--code-bg);
   animation:rise .35s cubic-bezier(.2,.8,.3,1) both}
 .rank-row .rk{font-size:13px;font-weight:800;color:var(--lock);text-align:center}
-.rank-row .rn{font-size:12px;font-weight:800}
+.rank-row .rn{font-size:12px;font-weight:800;display:flex;align-items:center;gap:3px;min-width:0}
+.rank-row .rn .rnm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-row .rn em{flex:none}
 .rank-row .rb{height:9px;border-radius:99px;background:var(--line);overflow:hidden}
 .rank-row .rb i{display:block;height:100%;width:0;border-radius:99px;background:var(--lock);
   transition:width .65s cubic-bezier(.2,.8,.3,1)}
 .rank-row .rv{font-size:12px;font-weight:800;text-align:right}
+/* 窄屏（手机）：藏掉装饰条，把宽度全给名字，避免长模型名被截断 */
+@media(max-width:520px){
+  .rank-row{grid-template-columns:24px minmax(0,1fr) 38px;gap:8px;padding:10px 11px}
+  .rank-row .rb{display:none}
+  .rank-list{padding:4px 14px 26px}
+}
 .rank-row.main{border-color:var(--gold);background:var(--hu-bg)}
 .rank-row.main .rk{color:var(--gold)}
 .rank-row.main .rn{color:#8a6d0b}
@@ -483,7 +491,7 @@ a{color:inherit;text-decoration:none}
   <div class="src-inner">
     <div class="src-head">
       <span class="src-title">评分数据来源</span>
-      <span class="src-date">模型评分快照：2026-12-01</span>
+      <span class="src-date">模型评分快照：2026-12-01 · 构建 2026-12-01b</span>
     </div>
     <div class="src-grid">
       <div class="src-item">
@@ -1296,7 +1304,7 @@ function openModelRank(dimId){
         return `
         <div class="rank-row ${cls}" style="animation-delay:${i*55}ms">
           <div class="rk">${i+1}</div>
-          <div class="rn" title="${esc(r.ev||r.name)}${r.promo?" · "+esc(r.promo):""}">${esc(r.name)}<em>${esc(r.cost)}</em>${r.est?`<span class="estmark" title="该维为估算值">≈</span>`:""}${r.picked?`<span class="rinuse sm">✓</span>`:""}</div>
+          <div class="rn" title="${esc(r.ev||r.name)}${r.promo?" · "+esc(r.promo):""}"><span class="rnm">${esc(r.name)}</span><em>${esc(r.cost)}</em>${r.est?`<span class="estmark" title="该维为估算值">≈</span>`:""}${r.picked?`<span class="rinuse sm">✓</span>`:""}</div>
           <div class="rb"><i data-w="${r.w}"></i></div>
           <div class="rv">${fmt(r.val)}</div>
         </div>`;
@@ -1401,7 +1409,7 @@ function renderDims(){
     const by = useSub ? p.sub : p.main;
     const est = (by.est || []).indexOf(d.id) >= 0;
     return `
-    <button class="dim-cell" style="animation-delay:${i*45}ms" onclick="openModelRank('${d.id}')">
+    <button class="dim-cell" style="animation-delay:${i*45}ms" onclick="openModelRank('${d.id}')" title="${esc(by.name)} · ${esc(d.bench)} ${by.scores[d.id]}">
       <div class="dc-rank">排行 ↗</div>
       <div class="dc-top"><span class="dc-icon">${d.icon}</span><span class="dc-name">${d.name}${est?`<span class="dcm" title="该维无公开实测，按同族内插">≈</span>`:""}</span></div>
       <div class="dc-val"><span>${val}</span>${useSub?`<span class="dc-by sub" title="这维由${esc(by.name)}补">${esc(mshort(by))}</span>`:""}</div>
@@ -1449,7 +1457,7 @@ function openRank(dimId){
         return `
         <div class="rank-row ${cls}" style="animation-delay:${i*55}ms">
           <div class="rk">${i+1}</div>
-          <div class="rn">${esc(r.short)}${r.inUse?`<span class="rinuse sm">⚡</span>`:""}</div>
+          <div class="rn"><span class="rnm">${esc(r.short)}</span>${r.inUse?`<span class="rinuse sm">⚡</span>`:""}</div>
           <div class="rb"><i data-w="${r.val}"></i></div>
           <div class="rv">${r.val}</div>
         </div>`;
