@@ -79,10 +79,10 @@ No installation required. Everything is static.
 
 | Tab | What it visualizes |
 |-----|--------------------|
-| **Console** | Three live modules: AI selection heatmap / PM main loop / asset galaxy |
+| **Console** | Three live modules: AI selection heatmap / delivery pipeline / asset galaxy |
 | **AI Selection** | Import a local env scan to auto-fill your profile (budget/experience/type/priority with visible reasons); primary tool auto-detected from running processes (manual input fallback); 7 tools × 7 dimensions scored (in-use tool gets continuity bonus + ⚡ badge). Once a primary tool is set, **the dimension scoring and per-dimension rankings switch to that tool's models** (15 models for WorkBuddy with free/night-discount/subscription badges etc.) — pick one as your primary model, recommendations adapt to your situation; **model scores come from published benchmarks** (Artificial Analysis Intelligence Index, DeepSWE, Terminal-Bench, MMMU-Pro, LMArena), dimensions without public results are interpolated and flagged as estimates, and every source with its snapshot date is listed in the page footer |
-| **PM** | Method map: animated loop, 5 disciplines, 3 gates, Phase 0–7 rail |
-| **Assets** | 97 sites × 10 categories, filterable, License green/amber at a glance |
+| **PM** | The real 9-step delivery pipeline (constitution → specify → clarify → plan → checklist → tasks → analyze → implement → converge — click any step for artifact path, owner, exit criteria and a copy-ready command) + task state machine (5 states, 2 bypasses, with entry/exit rules) + artifact gate table + 6-framework comparison (Spec Kit / BMAD / Superpowers / Kiro / Linear / Vibe Kanban) |
+| **Assets** | 191 sites × 18 categories, filterable (UI components, motion components, icons, fonts, illustrations, animation libs, color, UI references, prompts, design systems, mobile, charts, maps, 3D, game, audio/video, mock data, backend), License green/amber at a glance |
 
 ---
 

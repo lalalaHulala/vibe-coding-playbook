@@ -314,6 +314,69 @@ a{color:inherit;text-decoration:none}
 .btn.primary{background:var(--ai-bar);color:#fff;border-color:transparent}
 .btn.primary:hover{filter:brightness(1.1);color:#fff}
 
+/* ===== 项目管理：流水线 / 状态机 / 制品 / 框架 ===== */
+.blk-head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.blk-head h3{margin:0}
+.blk-meta{font-size:11px;font-weight:700;color:var(--lock)}
+
+.pipe{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}
+.pstep{flex:0 0 auto;min-width:112px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;
+  background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;
+  cursor:pointer;transition:.15s;text-align:left}
+.pstep:hover{border-color:var(--ai-bar);transform:translateY(-2px)}
+.pstep.on{border-color:var(--ai-bar);background:var(--ai-bg)}
+.pstep .pno{font-size:9.5px;font-weight:800;color:var(--lock);letter-spacing:.06em}
+.pstep.on .pno{color:var(--ai-bar)}
+.pstep .pcmd{font-size:11.5px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pstep .pcn{font-size:10.5px;color:var(--ink-2);font-weight:700}
+
+.pipe-detail{background:var(--code-bg);border-radius:14px;padding:16px 18px;margin-top:10px;animation:rise .3s ease both}
+.pd-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px}
+.pd-no{font-size:10px;font-weight:800;color:#fff;background:var(--ai-bar);border-radius:6px;padding:1px 6px}
+.pd-cn{font-size:11px;font-weight:800;color:var(--ink-2)}
+.kv{display:grid;grid-template-columns:56px 1fr;gap:7px 12px;font-size:12.5px;line-height:1.6}
+.kv b{font-size:10.5px;font-weight:800;color:var(--lock);letter-spacing:.04em;padding-top:2px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;word-break:break-all}
+pre.tpl{margin:14px 0 0;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:12px 14px;font-size:11.5px;line-height:1.75;white-space:pre-wrap;color:var(--ink-2);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+.sm{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-bottom:6px}
+.snode{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;background:var(--card);
+  border:1.5px solid var(--line);border-radius:11px;padding:9px 14px;font-size:12px;font-weight:800;
+  cursor:pointer;transition:.15s}
+.snode:hover{border-color:var(--ai-bar)}
+.snode.on{border-color:var(--ai-bar);background:var(--ai-bg);color:var(--ai-pre)}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--lock)}
+.snode.on .sdot{background:var(--ai-bar)}
+.sarrow{color:var(--lock);font-weight:800;font-size:14px}
+.sbypass{flex:0 0 auto;margin-left:6px;font-size:10.5px;font-weight:800;color:#b45309;
+  background:rgba(245,158,11,.14);border-radius:99px;padding:4px 10px}
+.sm-detail{background:var(--code-bg);border-radius:14px;padding:16px 18px;margin-top:10px;animation:rise .3s ease both}
+
+.art-table{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art-row{display:grid;grid-template-columns:1.5fr .7fr .6fr 1.5fr;gap:10px;padding:11px 16px;
+  font-size:12px;border-top:1px solid var(--line);align-items:center}
+.art-row:first-child{border-top:0}
+.art-row.head{background:var(--bg-2);font-size:10.5px;font-weight:800;color:var(--lock);letter-spacing:.05em}
+.art-bad{color:#b45309}
+
+.fw-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.fw{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;transition:.15s}
+.fw:hover{border-color:var(--ai-bar)}
+.fw-name{font-size:13px;font-weight:800}
+.fw-form{font-size:11.5px;color:var(--ink-2);line-height:1.65;margin:6px 0 10px}
+.fw-cell{font-size:11.5px;line-height:1.7;margin-top:4px}
+.fw-cell b{display:inline-block;font-size:9.5px;font-weight:800;border-radius:99px;padding:1px 7px;margin-right:6px}
+.fw-cell.ok b{background:var(--ai-bg);color:var(--ai-pre)}
+.fw-cell.no b{background:var(--hu-bg);color:#7a5c04}
+@media(max-width:640px){
+  .art-row{grid-template-columns:1.2fr 1fr;gap:4px 10px;font-size:11.5px}
+  .art-row span:nth-child(3){display:none}
+  .art-row span:nth-child(4){grid-column:1/-1}
+  .art-row.head span:nth-child(4){display:none}
+}
+
 /* ===== 素材视图 ===== */
 .asset-wrap{max-width:1180px;margin:0 auto;padding:32px 24px 60px}
 .asset-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
@@ -363,23 +426,24 @@ a{color:inherit;text-decoration:none}
       <div class="mod-foot">进入选型评分 →</div>
     </div>
     <div class="mod" onclick="switchView('pm')">
-      <div class="mod-head"><h2>项目管理</h2><span class="mod-metric">5 纪律 · 3 门禁</span></div>
+      <div class="mod-head"><h2>项目管理</h2><span class="mod-metric">9 步 · 5 状态</span></div>
       <div class="mod-body">
         <div class="loop">
           <div class="loop-track">
-            <div class="loop-node">拆解</div><span class="loop-arrow">→</span>
-            <div class="loop-node">执行</div><span class="loop-arrow">→</span>
-            <div class="loop-node">验收</div><span class="loop-arrow">→</span>
-            <div class="loop-node gold">点亮</div>
+            <div class="loop-node">规格</div><span class="loop-arrow">→</span>
+            <div class="loop-node">方案</div><span class="loop-arrow">→</span>
+            <div class="loop-node">拆任务</div><span class="loop-arrow">→</span>
+            <div class="loop-node">实现</div><span class="loop-arrow">→</span>
+            <div class="loop-node gold">收敛</div>
           </div>
           <div class="loop-bar"><i></i></div>
-          <div class="loop-gates"><span>依赖锁</span><span>阶段锁</span><span>DoD 锁</span></div>
+          <div class="loop-gates"><span>spec.md</span><span>plan.md</span><span>tasks.md</span></div>
         </div>
       </div>
-      <div class="mod-foot">进入方法地图 →</div>
+      <div class="mod-foot">进入流水线 →</div>
     </div>
     <div class="mod" onclick="switchView('assets')">
-      <div class="mod-head"><h2>素材库</h2><span class="mod-metric">10 类 · 97 站点</span></div>
+      <div class="mod-head"><h2>素材库</h2><span class="mod-metric">18 类 · 191 站点</span></div>
       <div class="mod-body"><div class="galaxy" id="homeGalaxy"></div></div>
       <div class="mod-foot">进入素材导航 →</div>
     </div>
@@ -432,46 +496,29 @@ a{color:inherit;text-decoration:none}
 <section class="view" id="view-pm">
   <div class="pm-wrap">
     <div class="pm-block">
-      <h3>主循环</h3>
-      <div class="loop-big">
-        <div class="loop">
-          <div class="loop-track">
-            <div class="loop-node">拆解<br><small style="font-size:9.5px;font-weight:600;opacity:.65">最小纵向切片</small></div>
-            <span class="loop-arrow">→</span>
-            <div class="loop-node">执行<br><small style="font-size:9.5px;font-weight:600;opacity:.65">AI 为主</small></div>
-            <span class="loop-arrow">→</span>
-            <div class="loop-node">验收<br><small style="font-size:9.5px;font-weight:600;opacity:.65">DoD 清单</small></div>
-            <span class="loop-arrow">→</span>
-            <div class="loop-node gold">点亮<br><small style="font-size:9.5px;font-weight:600;opacity:.65">解锁下游</small></div>
-          </div>
-          <div class="loop-bar"><i></i></div>
-        </div>
-      </div>
+      <div class="blk-head"><h3>流水线</h3><span class="blk-meta">九步 · 点开看制品</span></div>
+      <div class="pipe" id="pipeRail"></div>
+      <div class="pipe-detail" id="pipeDetail"></div>
     </div>
 
     <div class="pm-block">
-      <h3>五纪律</h3>
-      <div class="pm-rows" id="prChips"></div>
-      <div class="pr-detail" id="prDetail"></div>
+      <div class="blk-head"><h3>任务状态</h3><span class="blk-meta">5 状态 · 2 旁路</span></div>
+      <div class="sm" id="stateRail"></div>
+      <div class="sm-detail" id="stateDetail"></div>
     </div>
 
     <div class="pm-block">
-      <h3>三层门禁</h3>
-      <div class="gates">
-        <div class="gate"><div class="gic">🔒</div><div><b>依赖锁</b><small>前置未完成 → 不许动</small></div></div>
-        <div class="gate"><div class="gic">🚧</div><div><b>阶段锁</b><small>上一阶段没通关 → 整列置灰</small></div></div>
-        <div class="gate"><div class="gic">✅</div><div><b>DoD 锁</b><small>验收没勾完 → 点亮弹确认</small></div></div>
-      </div>
+      <div class="blk-head"><h3>制品与门禁</h3><span class="blk-meta">缺哪个卡在哪</span></div>
+      <div class="art-table" id="artTable"></div>
     </div>
 
     <div class="pm-block">
-      <h3>阶段轨</h3>
-      <div class="phase-rail" id="phaseRail"></div>
-      <div class="ph-detail" id="phaseDetail"></div>
+      <div class="blk-head"><h3>框架对照</h3><span class="blk-meta">按团队形态选</span></div>
+      <div class="fw-list" id="fwList"></div>
     </div>
 
     <div class="cta-row">
-      <a class="btn primary" href="templates/pm-dashboard.html">🎮 打开技能树看板</a>
+      <a class="btn primary" href="templates/pm-dashboard.html">打开技能树看板</a>
       <a class="btn" href="docs/02-project-management.md">方法论文档</a>
     </div>
   </div>
@@ -808,150 +855,291 @@ const SIT_MODS = {
   }
 };
 
-const PRINCIPLES = [
-  { name:"最小纵向切片", icon:"🗡️", ok:"一次只做一个边界清晰的可验证闭环", bad:"AI 一次改 30 个文件，问题无法定位" },
-  { name:"阶段 DoD 纪律", icon:"🎯", ok:"阶段目标没达到不进下一阶段", bad:"越写越歪，推倒重来" },
-  { name:"范围冻结", icon:"🧊", ok:"v1 做什么、不做什么，开工前写死", bad:"需求蔓延，永远做不完" },
-  { name:"文档即上下文", icon:"📜", ok:"重要决策写进文档，不靠聊天记录", bad:"换会话/换人/换工具就失忆" },
-  { name:"熔断机制", icon:"🛑", ok:"AI 陷入循环改 A→B→A 就立即止损", bad:"token 烧光，代码更烂" }
+/* ================= 项目管理：真实流水线 / 状态机 / 制品 ================= */
+const PIPE = [
+  { no:"01", cmd:"constitution", cn:"立规", out:".specify/memory/constitution.md", who:"你定，AI 落笔",
+    exit:"技术栈、测试门槛、禁区、目录约定写死", skip:"一次性，换项目才重来",
+    tpl:"/speckit.constitution\n技术栈固定为 X；测试门槛：核心链路必须有端到端用例；禁止引入 Y 类依赖；目录按 Z 划分。" },
+  { no:"02", cmd:"specify", cn:"写规格", out:"specs/001-<feature>/spec.md", who:"你说做什么，AI 落笔",
+    exit:"每条验收都能测；「不做什么」写清楚", skip:"改文案、调样式这类小改",
+    tpl:"/speckit.specify\n<一句话说清要解决的问题>。约束：<必须满足的条件>。不做：<明确排除的范围>。" },
+  { no:"03", cmd:"clarify", cn:"澄清", out:"spec.md 内更新", who:"AI 提问，你回答",
+    exit:"无 TBD、无「看情况」、无二义", skip:"spec 里没有歧义",
+    tpl:"/speckit.clarify\n逐条问我 spec 里含糊的地方，一次只问一个，问完更新 spec。" },
+  { no:"04", cmd:"plan", cn:"出方案", out:"plan.md · research.md · data-model.md · contracts/", who:"AI 主导，你审",
+    exit:"选型有理由；数据模型与接口定稿", skip:"无",
+    tpl:"/speckit.plan\n沿用 constitution 的技术栈。产出架构、数据模型、接口契约；每个选型给一句理由与替代方案。" },
+  { no:"05", cmd:"checklist", cn:"质量清单", out:"checklist.md", who:"AI 生成，你补",
+    exit:"覆盖需求 / 边界 / 性能 / 安全 / 兼容", skip:"一次性脚本、内部小工具",
+    tpl:"/speckit.checklist\n按 spec 生成验收清单，每条要能打勾，不能打勾的改写。" },
+  { no:"06", cmd:"tasks", cn:"拆任务", out:"tasks.md", who:"AI 拆，你排序",
+    exit:"每条可独立验收；标依赖与 [P] 并行项", skip:"无",
+    tpl:"/speckit.tasks\n按依赖顺序拆，每条任务给：编号、目标、涉及文件、验收句。可并行的标 [P]。" },
+  { no:"07", cmd:"analyze", cn:"一致性检查", out:"一致性报告，缺口追加进 tasks.md", who:"AI 自查",
+    exit:"spec ↔ plan ↔ tasks 无冲突、无漏项", skip:"短链（小改）可跳",
+    tpl:"/speckit.analyze\n比对 spec、plan、tasks：列出冲突项、未覆盖的验收、多余的任务。" },
+  { no:"08", cmd:"implement", cn:"实现", out:"代码 + PR", who:"AI 执行，你逐条验收",
+    exit:"按 tasks 顺序交付，每条过 DoD 才下一条", skip:"无",
+    tpl:"/speckit.implement\n按 tasks.md 顺序做，一次一条；完成一条更新勾选并报告改动文件。" },
+  { no:"09", cmd:"converge", cn:"收敛", out:"缺口报告 → 新任务", who:"AI 比对三方",
+    exit:"报告 Converged 才收工", skip:"无",
+    tpl:"/speckit.converge\n对比代码与 spec、plan、tasks，把没做完的追加成新任务，重复直到 Converged。" }
 ];
 
-const PHASES = [
-  { no:"Phase 0", name:"文档体系初始化", dod:"AGENTS.md、README、docs/ 结构就绪" },
-  { no:"Phase 1", name:"技术骨架", dod:"服务能启动、配置能读、依赖装好" },
-  { no:"Phase 2-3", name:"核心链路", dod:"端到端跑通一条主流程" },
-  { no:"Phase 4", name:"业务功能", dod:"按最小切片逐个交付，每个有验收" },
-  { no:"Phase 5", name:"前端 / 界面", dod:"页面拆组件、接真实数据" },
-  { no:"Phase 6", name:"测试与加固", dod:"红队测试、边界用例、真实数据验证" },
-  { no:"Phase 7", name:"收尾上线", dod:"部署、文档同步、范围清单核对" }
+const STATES = [
+  { id:"backlog", name:"待办", who:"你", in:"已进 tasks.md", out:"有 spec 引用 + 可测验收句",
+    bad:"没验收句就排期 → 做完不知道算不算完" },
+  { id:"ready", name:"可开工", who:"你", in:"依赖已完成 + spec 无 TBD", out:"AI 可以领走",
+    bad:"依赖没清就开 → 中途返工" },
+  { id:"doing", name:"进行中", who:"AI", in:"已认领，改动范围写在任务里", out:"提交 + 自测通过 + diff 可看",
+    bad:"边做边加需求 → 范围蔓延" },
+  { id:"review", name:"待验收", who:"你", in:"有 diff、有自测证据", out:"DoD 全勾 → 完成；否则打回 doing",
+    bad:"自己说完成就合并 → 缺陷堆到上线" },
+  { id:"done", name:"完成", who:"你", in:"DoD 全勾", out:"解锁下游任务",
+    bad:"提前标完成 → 门禁失效" }
+];
+
+const BYPASS = [
+  ["blocked", "阻塞", "缺依赖 / 缺信息 / 等外部", "写清卡在谁身上，超一天升级"],
+  ["canceled", "砍掉", "范围被砍或需求作废", "记一句原因，别静默删"]
+];
+
+const ARTS = [
+  ["constitution.md", "你", "AI 复核", "AI 随手换技术栈"],
+  ["spec.md", "你 + AI", "你", "做完发现不是想要的"],
+  ["plan.md", "AI", "你", "架构返工"],
+  ["data-model.md", "AI", "你", "字段反复改，迁移重写"],
+  ["contracts/", "AI", "你", "前后端对不上"],
+  ["tasks.md", "AI", "你", "范围蔓延、漏项"],
+  ["checklist.md", "AI", "你", "上线才发现没测边界"],
+  ["DoD 清单", "你", "AI 核对", "「差不多能用」越堆越多"]
+];
+
+const FWS = [
+  ["GitHub Spec Kit", "CLI + 九个斜杠命令，制品进 Git", "单人 / 小团队，要可审查轨迹", "多人并行分工"],
+  ["BMAD-METHOD", "六角色 × 四阶段（分析→规划→设计→实现）", "多人并行，角色与验收分离", "小改动（太重）"],
+  ["Superpowers", "Claude Code 插件：头脑风暴→spec→计划→执行→diff 审查", "个人长跑任务", "多仓库特性"],
+  ["Kiro", "IDE 内 spec → design → tasks", "AWS 技术栈", "非 AWS 项目"],
+  ["Linear / GitHub Projects", "issue 状态机 + cycle + 字段视图", "执行追踪", "规格质量（它不管）"],
+  ["Vibe Kanban", "任务卡 → 多 agent 并行执行 → diff 审查", "多 agent 并行", "需求澄清"]
 ];
 
 const CATS = [
   { id:"ui", name:"UI 组件", icon:"🧩" },
+  { id:"fx", name:"动效组件", icon:"✨" },
   { id:"icon", name:"图标", icon:"🔲" },
   { id:"font", name:"字体", icon:"🔤" },
   { id:"img", name:"图片插画", icon:"🖼️" },
-  { id:"motion", name:"动效", icon:"✨" },
+  { id:"motion", name:"动画库", icon:"🎞️" },
+  { id:"color", name:"配色", icon:"🎨" },
+  { id:"ref", name:"界面参考", icon:"👀" },
+  { id:"prompt", name:"提示词", icon:"💬" },
+  { id:"ds", name:"设计系统", icon:"📐" },
+  { id:"mobile", name:"移动端", icon:"📱" },
+  { id:"chart", name:"图表", icon:"📈" },
+  { id:"map", name:"地图", icon:"🗺️" },
+  { id:"3d", name:"3D 模型", icon:"🧊" },
   { id:"game", name:"游戏素材", icon:"🎮" },
   { id:"av", name:"音视频", icon:"🔊" },
-  { id:"3d", name:"3D 模型", icon:"🧊" },
-  { id:"color", name:"配色灵感", icon:"🎨" },
-  { id:"mock", name:"Mock 数据", icon:"📊" }
+  { id:"mock", name:"Mock 数据", icon:"📊" },
+  { id:"backend", name:"后端存储", icon:"🗄️" }
 ];
 
 const SITES = [
-  // UI
-  ["shadcn/ui","https://ui.shadcn.com","MIT","ui","复制进项目的 React 组件金标准，AI 生态默认","Web（React）"],
-  ["Tailwind CSS","https://tailwindcss.com","MIT","ui","工具类 CSS，Lovable/v0/Bolt 默认输出","Web"],
+  ["shadcn/ui","https://ui.shadcn.com","MIT","ui","复制进项目的组件金标准，AI 生态默认","Web（React）"],
+  ["Tailwind CSS","https://tailwindcss.com","MIT","ui","工具类 CSS，v0/Bolt/Lovable 默认输出","Web"],
   ["Radix UI","https://www.radix-ui.com","MIT","ui","无样式可访问组件，shadcn 底层","Web"],
   ["daisyUI","https://daisyui.com","MIT","ui","Tailwind 插件，语义化短类名 + 主题","Web"],
   ["HeroUI","https://www.heroui.com","Apache-2.0","ui","可访问 React 组件（原 NextUI），有 MCP","Web（React）"],
-  ["Magic UI","https://magicui.design","MIT","ui","落地页动效组件（跑马灯、发光按钮）","Web 营销页"],
-  ["Aceternity UI","https://ui.aceternity.com","部分免费","ui","高质感动效组件，光线/背景/卡片","Web 落地页"],
-  ["React Bits","https://reactbits.dev","开源","ui","文字/背景/鼠标交互动效，可预览调参","Web（React）"],
+  ["Mantine","https://mantine.dev","MIT","ui","组件 + hooks 全家桶，开箱可用","Web（React）"],
+  ["MUI","https://mui.com","MIT","ui","Material 风格，企业项目基数大","Web（React）"],
+  ["Ant Design","https://ant.design","MIT","ui","中后台事实标准，中文文档全","中后台"],
+  ["Element Plus","https://element-plus.org","MIT","ui","Vue3 组件库，中文生态","Web（Vue）"],
+  ["Naive UI","https://www.naiveui.com","MIT","ui","Vue3 + TS，主题系统灵活","Web（Vue）"],
+  ["Vant","https://vant-ui.github.io","MIT","ui","移动端 H5 组件库","移动 H5"],
+  ["21st.dev","https://21st.dev","逐个看","ui","社区组件 registry，支持 MCP 直装","Web（React）"],
+  ["Uiverse","https://uiverse.io","可商用（逐个看）","ui","最大开源 UI 元素库，CSS/Tailwind 双写法","所有界面"],
+  ["React Bits","https://reactbits.dev","开源","ui","文字/背景/鼠标交互组件，可预览调参","Web（React）"],
   ["Vue Bits","https://vue-bits.dev","开源","ui","React Bits 的 Vue 版","Web（Vue）"],
-  ["Uiverse","https://uiverse.io","可商用（逐个看）","ui","最大开源 UI 元素库（按钮/卡片等）","所有界面"],
-  ["21st.dev","https://21st.dev","逐个看","ui","社区组件模板，shadcn 风格 registry + MCP","Web（React）"],
-  ["Tremor","https://tremor.so","Apache-2.0","ui","图表/仪表盘组件","数据看板"],
-  ["Ant Design","https://ant.design","MIT","ui","企业级中后台组件（中文文档全）","中后台"],
-  ["Element Plus","https://element-plus.org","MIT","ui","Vue3 组件库，中文生态","Vue 中后台"],
-  ["Flutter 官方组件","https://docs.flutter.dev/ui/widgets","BSD-3","ui","移动端默认起手","移动"],
-  ["Material 3","https://m3.material.io","Apache-2.0","ui","Google 设计系统，多端","移动/桌面"],
-  ["Tauri UI 模板","https://tauri.app","MIT/Apache","ui","桌面端起手模板","桌面"],
-  ["NextUI 生态","https://github.com/heroui","Apache-2.0","ui","表单、表格全套","Web 后台"],
-  // 图标
-  ["Lucide","https://lucide.dev","ISC","icon","2000+ 开源图标，AI 项目默认","所有"],
-  ["Tabler Icons","https://tabler.io/icons","MIT","icon","5000+ 描边图标，风格统一","所有"],
-  ["Heroicons","https://heroicons.com","MIT","icon","Tailwind 官方出品","Web"],
-  ["Phosphor Icons","https://phosphoricons.com","MIT","icon","多字重风格图标","所有"],
-  ["Remix Icon","https://remixicon.com","Apache-2.0","icon","中文场景友好","Web/移动"],
-  ["iconfont","https://www.iconfont.cn","项目内自用注意","icon","阿里图标库，中文全","中文项目"],
-  ["Simple Icons","https://simpleicons.org","CC0","icon","品牌 logo 图标","品牌展示"],
-  ["Iconoir","https://iconoir.com","MIT","icon","免费开放图标集","所有"],
-  ["Feather","https://feathericons.com","MIT","icon","经典轻量图标","Web"],
-  // 字体
-  ["Google Fonts","https://fonts.google.com","OFL 多数","font","免费开源字体，商用友好","所有"],
-  ["Fontsource","https://fontsource.org","同字体 License","font","npm 自托管字体，加载快","Web"],
-  ["霞鹜文楷","https://github.com/lxgw/LxgwWenKai","OFL","font","优质中文开源字体","中文项目"],
-  ["思源黑体","https://fonts.google.com/noto/specimen/Noto+Sans+SC","OFL","font","中文黑体标准","中文项目"],
-  ["思源宋体","https://fonts.google.com/noto/specimen/Noto+Serif+SC","OFL","font","中文宋体标准","中文项目"],
-  ["HarmonyOS Sans","https://developer.harmonyos.com","免费商用","font","华为鸿蒙字体，现代感","中文 UI"],
-  ["MiSans","https://hyperos.mi.com/font","免费商用","font","小米字体，界面清晰","中文 UI"],
-  ["阿里巴巴普惠体","https://fonts.alibabagroup.com","免费商用","font","阿里字体家族","中文项目"],
-  ["Cal Sans","https://github.com/calcom/font-faces","OFL","font","UI 优化几何无衬线","Web UI"],
-  ["JetBrains Mono","https://www.jetbrains.com/lp/mono","OFL","font","编程字体","代码展示"],
-  ["Google Fonts 图标","https://fonts.google.com/icons","Apache-2.0","font","Material 图标字体","Web/移动"],
-  // 图片
-  ["Unsplash","https://unsplash.com","Unsplash License","img","免费高清摄影图，可商用免署名","Hero 图、博客"],
-  ["Pexels","https://pexels.com","Pexels License","img","免费图片+视频，可商用免署名","Web/广告"],
-  ["Pixabay","https://pixabay.com","Pixabay License","img","图片/视频/插画/音效","所有"],
-  ["unDraw","https://undraw.co","免费商用","img","可改色 SVG 插画","落地页"],
-  ["Storyset","https://storyset.com","免费（署名）","img","场景插画，可定制","落地页"],
-  ["Open Peeps","https://www.openpeeps.com","CC0","img","手绘人物插画","品牌感页面"],
+  ["Magic UI","https://magicui.design","MIT","fx","营销页动效件：跑马灯、发光按钮、数字滚动","Web 落地页"],
+  ["Aceternity UI","https://ui.aceternity.com","部分免费","fx","光线/背景/卡片边缘特效组件","Web 落地页"],
+  ["Motion Primitives","https://motion-primitives.com","MIT","fx","即用型动画与交互组件","Web（React）"],
+  ["Kinetics","https://kinetics.colorion.co","免费","fx","150+ 动效带 React 代码与提示词","Web"],
+  ["Text Effects","https://text-effects.colorion.co","免费","fx","CSS 文字动画合集","Web 标题"],
+  ["Gradient Buttons","https://gradientbuttons.colorion.co","免费","fx","渐变按钮样式库","Web"],
+  ["Circle Loaders","https://circleloaders.dominikakissi.com","免费","fx","加载动画合集","全局 loading"],
+  ["Microkit","https://microkit.co","免费","fx","让界面变精致的小微交互","Web 细节"],
+  ["Glass","https://glass.samasante.com","免费","fx","玻璃折射/毛玻璃组件","Web 视觉"],
+  ["Animista","https://animista.net","免费","fx","CSS 动画在线生成，勾选即出码","Web"],
+  ["CSS Loaders","https://css-loaders.com","免费","fx","纯 CSS 加载器代码片段","Web"],
+  ["Lucide","https://lucide.dev","ISC","icon","2000+ 开源图标，AI 项目默认选择","Web/React"],
+  ["Tabler Icons","https://tabler.io/icons","MIT","icon","5000+ 统一描边图标","Web"],
+  ["Phosphor Icons","https://phosphoricons.com","MIT","icon","多字重同族图标，风格可控","Web/移动"],
+  ["Heroicons","https://heroicons.com","MIT","icon","Tailwind 官方配套","Web"],
+  ["Remix Icon","https://remixicon.com","Apache-2.0","icon","中性风格开源图标集","Web"],
+  ["Iconoir","https://iconoir.com","MIT","icon","现代线性图标","Web"],
+  ["Simple Icons","https://simpleicons.org","CC0","icon","品牌 logo SVG 大全","页脚/分享"],
+  ["SVG Repo","https://www.svgrepo.com","混合","icon","30 万+ SVG 搜索库","所有"],
+  ["Iconify","https://iconify.design","混合","icon","15 万图标聚合，一套 API 取全部","所有"],
+  ["Hugeicons","https://hugeicons.com","部分免费","icon","大而全图标库，付费质量高","商业项目"],
+  ["3dicons","https://3dicons.co","CC0","icon","免费 3D 图标，现代界面质感","Web/营销"],
+  ["IconPark","https://iconpark.oceanengine.com","Apache-2.0","icon","字节图标库，中文场景友好","中文项目"],
+  ["Iconfont","https://www.iconfont.cn","逐个看","icon","阿里图标库，中文项目最多","中文项目"],
+  ["Google Fonts","https://fonts.google.com","开源","font","最大免费字体库，含中文 Noto","所有"],
+  ["Fontshare","https://www.fontshare.com","免费商用","font","高质量免费商用字体（Indian Type）","品牌/界面"],
+  ["Fontsource","https://fontsource.org","开源","font","npm 自托管字体，加载快","Web"],
+  ["Velvetyne","https://velvetyne.fr","开源","font","法国实验字体铸造厂","视觉实验"],
+  ["Fontesk","https://fontesk.com","免费/试用","font","免费字体与展示字体库","设计"],
+  ["Typewolf","https://www.typewolf.com","免费","font","字体搭配灵感与推荐","排版"],
+  ["Fonts In Use","https://fontsinuse.com","免费","font","真实项目字体应用案例","参考"],
+  ["Collletttivo","https://www.collletttivo.it","开源","font","开源字体设计团体","独立项目"],
+  ["League of Moveable Type","https://www.theleagueofmoveabletype.com","开源","font","开源字体先驱","Web"],
+  ["Uncut","https://uncut.wtf","免费/开源","font","独立展示字体集合","视觉实验"],
+  ["思源黑体","https://github.com/adobe-fonts/source-han-sans","OFL","font","中文界面标准，字重全","中文项目"],
+  ["阿里巴巴普惠体","https://fonts.alibabagroup.com","免费商用","font","中文商用免费，字重全","中文项目"],
+  ["站酷字体","https://www.zcool.com.cn/special/font/","免费商用","font","中文标题字体（快乐体/高端黑）","中文标题"],
+  ["JetBrains Mono","https://www.jetbrains.com/lp/mono/","OFL","font","编程等宽字体","代码展示"],
+  ["unDraw","https://undraw.co","开源","img","可改色 SVG 插画，配品牌色","落地页"],
+  ["Storyset","https://storyset.com","免费（署名）","img","场景插画，可在线改色","落地页"],
+  ["Blush","https://blush.design","部分免费","img","可组合插画系统","品牌页"],
+  ["Open Doodles","https://www.opendoodles.com","CC0","img","手绘涂鸦人物","轻松风格"],
+  ["Open Peeps","https://www.openpeeps.com","CC0","img","手绘人物组件","品牌感页面"],
+  ["Humaaans","https://www.humaaans.com","CC BY 4.0","img","可混搭人物插画","团队页"],
+  ["IRA Design","https://iradesign.io","免费","img","渐变插画组件","落地页"],
   ["DrawKit","https://www.drawkit.com","部分免费","img","插画和图标包","落地页"],
   ["ManyPixels Gallery","https://www.manypixels.co/gallery","免费商用","img","插画库","落地页"],
-  ["Foodish","https://github.com/surhud004/foodish","MIT","img","食物图片 API（demo 用）","演示数据"],
+  ["kitbitz","https://kitbitz.art","逐个看","img","2000+ 手绘插画","品牌页"],
+  ["Unsplash","https://unsplash.com","Unsplash License","img","高质量摄影图，可商用","所有"],
+  ["Pexels","https://www.pexels.com","Pexels License","img","图片+视频免费商用","所有"],
   ["Picsum Photos","https://picsum.photos","免费","img","随机占位图","开发占位"],
-  // 动效
-  ["Motion (Framer)","https://motion.dev","MIT","motion","React 动画标准库","Web"],
+  ["Motion (Framer)","https://motion.dev","MIT","motion","React 动画标准库","Web（React）"],
   ["GSAP","https://gsap.com","免费（部分插件付费）","motion","时间轴动画王者","Web"],
   ["LottieFiles","https://lottiefiles.com","逐个看","motion","JSON 矢量动画","Web/移动"],
   ["Rive","https://rive.app","部分免费","motion","交互动画运行时","游戏/Web"],
-  ["CSS Background Patterns","https://heropatterns.com","MIT","motion","SVG 背景图案","Web"],
-  ["Gradient Magic","https://gradientmagic.com","免费","motion","CSS 渐变灵感","Web"],
-  ["Shader Park","https://shaderpark.com","开源","motion","交互式 shader","Web 3D"],
-  ["React Spring","https://react-spring.dev","MIT","motion","React 物理动画","Web"],
-  ["Auto-Animate","https://auto-animate.formkit.com","MIT","motion","零配置微动效","Web"],
+  ["anime.js","https://animejs.com","MIT","motion","轻量 JS 动画引擎","Web"],
+  ["React Spring","https://react-spring.dev","MIT","motion","React 物理动画","Web（React）"],
+  ["Auto-Animate","https://auto-animate.formkit.com","MIT","motion","零配置列表/布局动画","Web"],
+  ["Shader Park","https://shaderpark.com","开源","motion","交互式 shader 编程","Web 3D"],
   ["Hover.css","https://ianlunn.github.io/Hover","MIT","motion","悬停动效集","Web"],
-  // 游戏
-  ["Kenney","https://kenney.nl","CC0","game","顶级免费游戏素材（2D/3D/UI/音效）","游戏"],
-  ["OpenGameArt","https://opengameart.org","混合（逐个看）","game","最大游戏素材社区","游戏"],
-  ["itch.io Game Assets","https://itch.io/game-assets","逐个看","game","独立游戏素材（免费+付费）","游戏"],
-  ["CraftPix","https://craftpix.net","部分免费","game","2D 精灵/瓦片集","游戏"],
-  ["Game-icons.net","https://game-icons.net","CC BY","game","游戏图标库","游戏"],
-  ["lospec","https://lospec.com","免费","game","像素画调色板/工具","像素游戏"],
-  ["LDtk","https://ldtk.io","MIT","game","2D 关卡编辑器","游戏工具"],
-  ["Tiled","https://www.mapeditor.org","GPL","game","瓦片地图编辑器","游戏工具"],
-  ["Phaser","https://phaser.io","MIT 等","game","游戏引擎（自带示例素材）","游戏"],
-  // 音视频
-  ["Freesound","https://freesound.org","混合 CC","av","音效素材库（逐个看协议）","游戏/视频"],
-  ["Pixabay Music","https://pixabay.com/music","Pixabay License","av","免费音乐","视频/应用"],
-  ["Free Music Archive","https://freemusicarchive.org","混合 CC","av","音乐库","视频"],
-  ["BBC Sound Effects","https://sound-effects.bbcreatives.co.uk","RemArc","av","广播级音效（个人/教育/研究）","非商用项目"],
-  ["Mixkit","https://mixkit.co","免费商用","av","音效+视频模板","视频"],
-  ["Coverr","https://coverr.co","免费商用","av","视频背景","Web"],
-  ["ElevenLabs SFX","https://elevenlabs.io","服务条款","av","AI 生成音效","快速原型"],
-  // 3D
+  ["Hero Patterns","https://heropatterns.com","MIT","motion","SVG 背景图案","Web"],
+  ["Gradient Magic","https://gradientmagic.com","免费","motion","CSS 渐变灵感","Web"],
+  ["Realtime Colors","https://realtimecolors.com","免费","color","配色直接套在真实页面上看","Web"],
+  ["Coolors","https://coolors.co","免费","color","配色方案生成器","所有"],
+  ["Color Hunt","https://colorhunt.co","免费","color","社区配色板","所有"],
+  ["Happy Hues","https://www.happyhues.co","免费","color","场景化配色示范","Web"],
+  ["Radix Colors","https://www.radix-ui.com/colors","MIT","color","12 级明暗色阶，暗色模式友好","Web"],
+  ["Open Color","https://yeun.github.io/open-color/","MIT","color","10 色 × 10 阶极简色板","Web"],
+  ["UI Colors","https://uicolors.app","免费","color","Tailwind 色阶生成器","Web"],
+  ["Adobe Color","https://color.adobe.com","免费","color","色轮/取色/无障碍对比","所有"],
+  ["Khroma","https://www.khroma.co","免费","color","AI 学你口味生成配色","所有"],
+  ["Mobbin","https://mobbin.com","部分免费","ref","真实 App 界面与流程截图库","移动/Web"],
+  ["Page Flows","https://pageflows.com","部分免费","ref","用户流程录屏","产品设计"],
+  ["Refero","https://refero.design","部分免费","ref","真实产品界面搜索","Web"],
+  ["styles.refero","https://styles.refero.design","免费","ref","2000+ 真实产品样式与排版","排版参考"],
+  ["minimal.gallery","https://minimal.gallery","免费","ref","极简高端网站精选","落地页"],
+  ["kage.design","https://kage.design","免费","ref","UI 灵感直接映射成提示词","Web"],
+  ["appshot.gallery","https://appshot.gallery","免费","ref","真实 App 截图","移动端"],
+  ["component.gallery","https://component.gallery","免费","ref","95 套设计系统同一组件对比","组件选型"],
+  ["Land-book","https://land-book.com","免费","ref","落地页画廊","Web"],
+  ["Godly","https://godly.website","免费","ref","高审美网站收录","Web"],
+  ["Awwwards","https://www.awwwards.com","免费","ref","获奖网站，视觉天花板","视觉"],
+  ["SaaS Landing Page","https://saaslandingpage.com","免费","ref","SaaS 落地页拆解","Web"],
+  ["Dribbble","https://dribbble.com","免费","ref","设计灵感","所有"],
+  ["jiro.build","https://jiro.build","部分免费","prompt","1200+ 落地页/区块提示词，复制即用","Web 生成"],
+  ["VibePrompt","https://vibeprompts.dev","免费","prompt","286 条 UI 区块提示词 + Tailwind 码","Web 生成"],
+  ["v0","https://v0.dev","部分免费","prompt","Vercel 出 UI，输提示词直出组件","Web 原型"],
+  ["Bolt","https://bolt.new","部分免费","prompt","浏览器内全栈生成","快速原型"],
+  ["Lovable","https://lovable.dev","部分免费","prompt","全栈应用生成，Supabase 集成","快速原型"],
+  ["PromptBase","https://promptbase.com","付费","prompt","提示词交易市场","商用提示词"],
+  ["designmd.ai","https://designmd.ai","免费","ds","400+ DESIGN.md 设计系统，AI 直接读","喂给 AI"],
+  ["Material 3","https://m3.material.io","免费","ds","Google 设计系统规范","多端"],
+  ["Apple HIG","https://developer.apple.com/design/human-interface-guidelines","免费","ds","苹果人机界面规范","iOS/macOS"],
+  ["Carbon","https://carbondesignsystem.com","Apache-2.0","ds","IBM 设计系统，企业级","中后台"],
+  ["Atlassian Design","https://atlassian.design","免费","ds","Jira/Confluence 设计语言","协作工具"],
+  ["Polaris","https://polaris.shopify.com","免费","ds","Shopify 电商设计系统","电商"],
+  ["Fluent 2","https://fluent2.microsoft.design","免费","ds","微软设计系统","桌面/Web"],
+  ["Untitled UI","https://www.untitledui.com","部分免费","ds","Figma 组件库 + 设计规范","Figma"],
+  ["Expo","https://expo.dev","MIT","mobile","RN 起手与打包，最快上真机","移动"],
+  ["React Native Reusables","https://reactnativereusables.com","MIT","mobile","RN 版 shadcn 组件体系","移动（RN）"],
+  ["gluestack","https://gluestack.io","MIT","mobile","跨端组件库（RN + Web）","移动（RN）"],
+  ["Tamagui","https://tamagui.dev","MIT","mobile","高性能跨端 UI，编译期优化","移动+Web"],
+  ["React Native Paper","https://callstack.github.io/react-native-paper/","MIT","mobile","Material 风格 RN 组件","移动（RN）"],
+  ["React Native Elements","https://reactnativeelements.com","MIT","mobile","经典 RN 跨平台组件集","移动（RN）"],
+  ["Reanimated","https://docs.swmansion.com/react-native-reanimated/","MIT","mobile","RN 手势与动画标准","移动（RN）"],
+  ["Compose Samples","https://github.com/android/compose-samples","Apache-2.0","mobile","安卓官方 Compose 示例","安卓"],
+  ["Flutter","https://flutter.dev","BSD-3","mobile","跨端框架，自带 Material/Cupertino","移动"],
+  ["Capacitor","https://capacitorjs.com","MIT","mobile","Web 项目套壳成 App","Web→App"],
+  ["Ionic","https://ionicframework.com","MIT","mobile","Web 技术做原生质感 App","移动"],
+  ["Recharts","https://recharts.org","MIT","chart","React 图表默认选择","Web（React）"],
+  ["Tremor","https://tremor.so","Apache-2.0","chart","仪表盘组件 + 图表","中后台"],
+  ["ECharts","https://echarts.apache.org","Apache-2.0","chart","中文生态最强，图表类型最全","中后台/大屏"],
+  ["Chart.js","https://www.chartjs.org","MIT","chart","轻量通用图表","Web"],
+  ["D3","https://d3js.org","BSD-3","chart","完全自定义可视化底层","复杂可视化"],
+  ["Visx","https://airbnb.io/visx","MIT","chart","Airbnb 低层可视化原语","定制图表"],
+  ["Nivo","https://nivo.rocks","MIT","chart","好看的开箱图表","Web（React）"],
+  ["uPlot","https://github.com/leeoniya/uPlot","MIT","chart","百万点时序图，极快","监控/时序"],
+  ["Observable Plot","https://observablehq.com/plot","ISC","chart","声明式快速出图","数据分析"],
+  ["mapcn.dev","https://mapcn.dev","开源","map","地图组件、标记、路线、弹窗","Web"],
+  ["Leaflet","https://leafletjs.com","BSD-2","map","轻量开源地图，插件多","Web"],
+  ["MapLibre GL","https://maplibre.org","BSD-3","map","开源矢量地图，Mapbox 替代","Web"],
+  ["Mapbox GL","https://www.mapbox.com","商业（有免费额度）","map","矢量地图天花板","商业产品"],
+  ["deck.gl","https://deck.gl","MIT","map","大规模地理数据可视化","数据可视化"],
+  ["高德开放平台","https://lbs.amap.com","商业（有免费额度）","map","国内地图/路线/POI","国内应用"],
+  ["腾讯位置服务","https://lbs.qq.com","商业（有免费额度）","map","国内地图，小程序友好","小程序"],
   ["Sketchfab","https://sketchfab.com","混合（过滤 CC）","3d","最大 3D 模型库","游戏/Web 3D"],
   ["Poly Haven","https://polyhaven.com","CC0","3d","HDR/纹理/模型全免","游戏/渲染"],
   ["Quaternius","https://quaternius.com","CC0","3d","低多边形游戏模型","游戏"],
   ["Kenney 3D","https://kenney.nl/assets","CC0","3d","3D 游戏素材","游戏"],
   ["Poly Pizza","https://poly.pizza","混合","3d","低多边形模型搜索","游戏"],
   ["ambientCG","https://ambientcg.com","CC0","3d","PBR 材质贴图","渲染/游戏"],
-  ["Three.js Examples","https://threejs.org/examples","MIT","3d","Web 3D 起手示例","Web 3D"],
-  // 配色
-  ["Realtime Colors","https://realtimecolors.com","免费","color","实时预览配色在页面上的效果","Web"],
-  ["Coolors","https://coolors.co","免费","color","配色方案生成器","所有"],
-  ["Color Hunt","https://colorhunt.co","免费","color","社区配色板","所有"],
-  ["Happy Hues","https://www.happyhues.co","免费","color","场景化配色示范","Web"],
-  ["Dribbble","https://dribbble.com","免费","color","设计灵感","所有"],
-  ["Mobbin","https://mobbin.com","免费","color","真实 App 界面截图（移动端参考）","移动"],
-  ["Page Flows","https://pageflows.com","免费","color","用户流程录屏参考","产品设计"],
-  ["SaaS Landing Page","https://saaslandingpage.com","免费","color","SaaS 落地页灵感","Web"],
-  ["Tailwind UI","https://tailwindui.com","付费","color","高质量付费组件（部分场景值）","Web"],
-  // Mock
+  ["Spline","https://spline.design","部分免费","3d","浏览器 3D 设计，可导出 Web 组件","Web 3D"],
+  ["model-viewer","https://modelviewer.dev","Apache-2.0","3d","网页 3D 模型查看器组件","电商/展示"],
+  ["glTF Sample Models","https://github.com/KhronosGroup/glTF-Sample-Models","CC BY 4.0","3d","官方 glTF 测试模型","调试"],
+  ["Blender","https://www.blender.org","GPL","3d","免费建模/渲染全流程","自制模型"],
+  ["Kenney","https://kenney.nl","CC0","game","顶级免费游戏素材（2D/3D/UI/音效）","游戏"],
+  ["OpenGameArt","https://opengameart.org","混合（逐个看）","game","最大游戏素材社区","游戏"],
+  ["itch.io Game Assets","https://itch.io/game-assets","逐个看","game","独立游戏素材（免费+付费）","游戏"],
+  ["CraftPix","https://craftpix.net","部分免费","game","2D 精灵/瓦片集","游戏"],
+  ["Game-icons.net","https://game-icons.net","CC BY","game","游戏图标库","游戏"],
+  ["lospec","https://lospec.com","免费","game","像素画调色板/工具","像素游戏"],
+  ["Aseprite","https://www.aseprite.org","付费（源码开源）","game","像素画与动画编辑器","像素游戏"],
+  ["LDtk","https://ldtk.io","MIT","game","2D 关卡编辑器","游戏工具"],
+  ["Tiled","https://www.mapeditor.org","GPL","game","瓦片地图编辑器","游戏工具"],
+  ["Phaser","https://phaser.io","MIT 等","game","HTML5 游戏引擎（带示例素材）","Web 游戏"],
+  ["Godot","https://godotengine.org","MIT","game","开源引擎，2D/3D 全能","游戏"],
+  ["Unity Asset Store","https://assetstore.unity.com","商业","game","Unity 素材商店","Unity"],
+  ["PICO-8","https://www.lexaloffle.com/pico-8.php","付费","game","幻想主机，极限小游戏","Game Jam"],
+  ["Freesound","https://freesound.org","混合 CC","av","音效素材库（逐个看协议）","游戏/视频"],
+  ["Pixabay Music","https://pixabay.com/music","Pixabay License","av","免费音乐","视频/应用"],
+  ["Free Music Archive","https://freemusicarchive.org","混合 CC","av","音乐库","视频"],
+  ["BBC Sound Effects","https://sound-effects.bbcreatives.co.uk","RemArc","av","广播级音效（个人/教育/研究）","非商用项目"],
+  ["Uppbeat","https://uppbeat.io","免费（署名）/付费","av","创作者音乐，YouTube 友好","视频"],
+  ["Mixkit","https://mixkit.co","免费商用","av","音效+视频模板","视频"],
+  ["Coverr","https://coverr.co","免费商用","av","视频背景","Web"],
+  ["Videvo","https://www.videvo.net","混合","av","免费视频素材","视频"],
+  ["Life of Vids","https://www.lifeofvids.com","免费","av","免费高清视频素材","视频"],
+  ["ElevenLabs","https://elevenlabs.io","服务条款","av","AI 配音与音效生成","快速原型"],
   ["JSONPlaceholder","https://jsonplaceholder.typicode.com","免费","mock","免费假 REST API","前端原型"],
+  ["DummyJSON","https://dummyjson.com","免费","mock","带分页/搜索的假 API","前端原型"],
   ["Mockaroo","https://mockaroo.com","免费","mock","可定制假数据生成","测试数据"],
   ["Faker.js","https://fakerjs.dev","MIT","mock","代码生成假数据","测试"],
   ["Chance.js","https://chancejs.com","MIT","mock","随机数据","测试"],
+  ["MSW","https://mswjs.io","MIT","mock","请求级 Mock，前后端并行开发","开发阶段"],
   ["HuggingFace Datasets","https://huggingface.co/datasets","各种公开数据集","mock","公开数据集","数据项目"],
-  ["中国统计年鉴","https://www.stats.gov.cn","官方统计","mock","官方统计数据","数据分析"],
-  ["AkShare","https://akshare.xyz","注意协议","mock","金融数据接口","金融数据"]
+  ["国家统计局","https://data.stats.gov.cn","官方统计","mock","官方统计数据","数据分析"],
+  ["AkShare","https://akshare.xyz","注意协议","mock","中文金融数据接口","金融数据"],
+  ["Supabase","https://supabase.com","开源（有免费额度）","backend","Postgres + Auth + Storage 一体","全栈原型"],
+  ["Firebase","https://firebase.google.com","商业（有免费额度）","backend","实时库 + 托管 + 推送","移动/Web"],
+  ["PocketBase","https://pocketbase.io","MIT","backend","单文件后端，SQLite 内嵌","小项目"],
+  ["Appwrite","https://appwrite.io","BSD-3","backend","开源自托管 BaaS","自托管"],
+  ["Prisma","https://www.prisma.io","Apache-2.0","backend","TS ORM，schema 即文档","Node 后端"],
+  ["Drizzle","https://orm.drizzle.team","Apache-2.0","backend","类型安全 SQL ORM，轻快","Node 后端"],
+  ["Cloudflare Workers","https://workers.cloudflare.com","商业（有免费额度）","backend","边缘函数 + KV + R2","Serverless"],
+  ["Neon","https://neon.tech","商业（有免费额度）","backend","Serverless Postgres，分支数据库","Serverless"],
+  ["Redis","https://redis.io","BSD（旧版）/商业","backend","缓存与队列标准件","后端"]
 ];
 
 /* ================= 状态 ================= */
-let curPr = 0;
-let curPhase = 0;
 let curCat = "all";
 let sit = { type:"web", budget:"mod", exp:"mid", prio:"quality", host:"", model:"" };
 try{
@@ -1479,29 +1667,65 @@ function closeRank(){
 }
 
 /* ================= 项目管理 ================= */
+let curStep = 0;
+let curState = 0;
+
 function renderPM(){
-  document.getElementById("prChips").innerHTML = PRINCIPLES.map((p,i)=>`
-    <button class="pr-chip ${i===curPr?"on":""}" onclick="selectPr(${i})">${p.icon} ${p.name}</button>`).join("");
-  renderPrDetail();
-  document.getElementById("phaseRail").innerHTML = PHASES.map((p,i)=>`
-    <div class="ph ${i===curPhase?"on":""}" onclick="selectPhase(${i})">
-      <div class="pn">${p.no}</div><div class="pt">${p.name}</div>
+  document.getElementById("pipeRail").innerHTML = PIPE.map((p,i)=>
+    `<button class="pstep ${i===curStep?"on":""}" onclick="selectStep(${i})">
+      <span class="pno">${p.no}</span>
+      <span class="pcmd">${p.cmd}</span>
+      <span class="pcn">${p.cn}</span>
+    </button>`).join("");
+  renderPipeDetail();
+
+  document.getElementById("stateRail").innerHTML =
+    STATES.map((s,i)=>
+      `<button class="snode ${i===curState?"on":""}" onclick="selectState(${i})">
+        <span class="sdot"></span>${s.name}
+      </button>`).join('<span class="sarrow">›</span>') +
+    BYPASS.map(b=>`<span class="sbypass" title="${esc(b[2])}">${b[1]}</span>`).join("");
+  renderStateDetail();
+
+  document.getElementById("artTable").innerHTML =
+    `<div class="art-row head"><span>制品</span><span>谁写</span><span>谁审</span><span>缺了会怎样</span></div>` +
+    ARTS.map(a=>`<div class="art-row"><span class="mono">${esc(a[0])}</span><span>${esc(a[1])}</span><span>${esc(a[2])}</span><span class="art-bad">${esc(a[3])}</span></div>`).join("");
+
+  document.getElementById("fwList").innerHTML = FWS.map(f=>
+    `<div class="fw">
+      <div class="fw-name">${esc(f[0])}</div>
+      <div class="fw-form">${esc(f[1])}</div>
+      <div class="fw-cell ok"><b>适合</b>${esc(f[2])}</div>
+      <div class="fw-cell no"><b>不适合</b>${esc(f[3])}</div>
     </div>`).join("");
-  renderPhaseDetail();
 }
-function renderPrDetail(){
-  const p = PRINCIPLES[curPr];
-  document.getElementById("prDetail").innerHTML = `
-    <div class="box ok"><b>应该</b>${esc(p.ok)}</div>
-    <div class="box bad"><b>违背后果</b>${esc(p.bad)}</div>`;
+
+function renderPipeDetail(){
+  const p = PIPE[curStep];
+  document.getElementById("pipeDetail").innerHTML = `
+    <div class="pd-head"><span class="pd-no">${p.no}</span><b>${p.cmd}</b><span class="pd-cn">${p.cn}</span></div>
+    <div class="kv">
+      <b>产出</b><span class="mono">${esc(p.out)}</span>
+      <b>谁做</b><span>${esc(p.who)}</span>
+      <b>出口</b><span>${esc(p.exit)}</span>
+      <b>可跳</b><span>${esc(p.skip)}</span>
+    </div>
+    <pre class="tpl">${esc(p.tpl)}</pre>`;
 }
-function selectPr(i){ curPr = i; renderPM(); }
-function selectPhase(i){ curPhase = i; renderPM(); }
-function renderPhaseDetail(){
-  const p = PHASES[curPhase];
-  document.getElementById("phaseDetail").innerHTML =
-    `<b style="color:var(--ai-bar)">${p.no} · ${esc(p.name)}</b><div style="margin-top:6px;color:var(--ink-2)">DoD：${esc(p.dod)}</div>`;
+
+function renderStateDetail(){
+  const s = STATES[curState];
+  document.getElementById("stateDetail").innerHTML = `
+    <div class="pd-head"><span class="pd-no">状态</span><b>${esc(s.name)}</b><span class="pd-cn">${esc(s.who)} 改状态</span></div>
+    <div class="kv">
+      <b>准入</b><span>${esc(s.in)}</span>
+      <b>准出</b><span>${esc(s.out)}</span>
+      <b>踩坑</b><span class="art-bad">${esc(s.bad)}</span>
+    </div>`;
 }
+
+function selectStep(i){ curStep = i; renderPM(); }
+function selectState(i){ curState = i; renderPM(); }
 
 /* ================= 素材库 ================= */
 function renderAssetChips(){

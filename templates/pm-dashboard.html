@@ -800,8 +800,17 @@ function copyDepsPrompt(){
 【输出 schema】
 ${schema}
 
+【阶段骨架（按真实交付流程，可合并但不可跳序）】
+① 立规 constitution：技术栈 / 测试门槛 / 禁区
+② 规格 specify + clarify：产出 spec.md，每条验收可测、「不做什么」写清
+③ 方案 plan：产出 plan.md / data-model.md / contracts/
+④ 任务 tasks：产出 tasks.md，每条可独立验收，标依赖与 [P] 并行
+⑤ 实现 implement：按 tasks 顺序交付，每条过 DoD 才下一条
+⑥ 收敛 converge：比对 spec/plan/tasks，缺口追加成新任务直到 Converged
+小项目可合并为 3 阶段（规格 / 方案+任务 / 实现+收敛），但 spec.md 与 tasks.md 两个制品不能省。
+
 【拆解规则】
-1. 按阶段（phase）分组，阶段按推进顺序排列；每阶段 3—5 个节点；每阶段写 goal 与 exit（量化出口标准）。
+1. 按阶段（phase）分组，阶段顺序遵循上面的骨架；每阶段 3—5 个节点；goal 写「做什么、不做什么」，exit 写清本阶段产出的制品文件名 + 量化通过条件。
 2. 节点 type=ai 表示可交给 AI 执行——必须给一段完整、可直接复制的 prompt（含具体要求与输出格式）；type=human 表示 AI 替代不了的人工关键动作（拍板/真机验收/发布/回复用户），给 checklist 任务清单。
 3. 节点粒度 = 一个可验证闭环（如「实现注册接口含邮箱验证」✅，「实现认证系统」❌）。
 4. 用 deps 标明前置节点 id，形成树状依赖；入口节点 deps=[]。
